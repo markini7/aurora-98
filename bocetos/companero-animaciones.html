@@ -97,7 +97,8 @@ const A={
  think:{dur:2600,f(S,p,e){S.look=[.35,-.4];S.mouth='small';bal.classList.add('show');bal.textContent='Mmm'+'.'.repeat(1+(e/350|0)%3)}},
  talk:{dur:3000,f(S,p,e){S.mouth='talk';S.open=Math.abs(Math.sin(e/85))*(p<.85?1:0)}},
  surprised:{dur:1000,f(S,p){S.eyeW=1.3;S.mouth='o';S.scale=1+.08*bump(p*3);S.shake=p<.25?4:0}},
- laughSmall:{dur:1700,f(S,p,e){S.mouth='talk';S.open=.4+.6*Math.abs(Math.sin(e/65));S.eye=.4;S.bob=3*Math.sin(e/65)}},
+ laughSmall:{dur:2000,f(S,p,e){const env=Math.min(1,p/.15,(1-p)/.2),ha=Math.abs(Math.sin(e/95));
+  S.look=[.08*Math.sin(e/400),-(.42+.1*ha)*env];S.mouth=env>.3?'laugh':'smile';S.open=.45+.55*ha;S.eyeMode=env>.3?'happy':'';S.bob=-2*ha*env}},
  appear:{dur:1700,f(S,p){S.appear=ease(p);S.scale=.75+.25*ease(p)}},
  vanish:{dur:1300,f(S,p){S.sy=p<.55?1-.96*ease(p/.55):.04;S.sx=p<.55?1:Math.max(.02,1-ease((p-.55)/.45));},end(){hidden=true;setTimeout(()=>{hidden=false;play('appear')},1600)}},
  redFlash:{dur:110,f(S){S.color=RED;S.evilFace=1}},
@@ -105,7 +106,8 @@ const A={
  stare:{dur:4800,f(S){S.look=[0,0];S.blink=0;S.eyeW=1.1;S.mouth='flat'}},
  smileVanish:{dur:1500,f(S){S.mouth='flat'}},
  corrupt:{dur:2600,f(S,p,e){S.noise=.04+.5*bump(p);S.color=Math.random()<p?RED:GREEN;S.shake=6*p;S.evilFace=p>.6;stage.classList.toggle('evil',p>.5)},end(){evil=true;say('Ya me acuerdo de todo.',3500)}},
- laughSilent:{dur:2200,f(S,p,e){S.open=.3+.7*Math.abs(Math.sin(e/60));S.mouth='grinOpen';S.shake=2;S.bob=2*Math.sin(e/60)}},
+ laughSilent:{dur:2600,f(S,p,e){const env=Math.min(1,p/.15,(1-p)/.2),ha=Math.abs(Math.sin(e/110));
+  S.look=[0,-(.45+.12*ha)*env];S.mouth='grinOpen';S.open=(.3+.7*ha)*env;S.eyeW=1.12;S.bob=-2*ha*env;S.shake=1.5*env}},
  approach:{dur:3600,f(S,p){S.scale=1+.55*(p<.4?ease(p/.4):p<.8?1:1-ease((p-.8)/.2));S.look=[0,0];S.blink=0}},
  staticBurst:{dur:1000,f(S,p){S.noise=.55*bump(p);S.shake=5}}
 };
@@ -124,7 +126,7 @@ function idlePick(){
  return ['lookAround','whistle','knock','lookAround','talk'][Math.random()*5|0];
 }
 function render(t){
- const S={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,roll:0,blink:1,mouth:'smile',open:0,color:evil?RED:GREEN,sx:1,sy:1,scale:1,noise:evil?.015:0,shake:0,wobble:0,bob:0,appear:1,evilFace:evil};
+ const S={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,roll:0,eyeMode:'',blink:1,mouth:'smile',open:0,color:evil?RED:GREEN,sx:1,sy:1,scale:1,noise:evil?.015:0,shake:0,wobble:0,bob:0,appear:1,evilFace:evil};
  if(evil){S.blink=0;S.roll=.2+.06*Math.sin(t/1700)}
  if(act){const e=t-act.t0,p=Math.min(1,e/act.dur);act.f(S,p,e);if(p>=1){const en=act.end;act=null;stat.textContent=evil?'Modo malo':'Listo';en&&en()}}
  // eventos aleatorios
@@ -161,13 +163,15 @@ function render(t){
    if(z2>.15){
     for(const ex of[-.34,.34]){
      const eu=ex+S.eyeShift[0],ev=.26+S.eyeShift[1];
-     if((u-eu)**2/(.0144*S.eyeW*S.eyeW)+(w-ev)**2/(.04*eyeR*eyeR*S.eyeW*S.eyeW)<1)f=true}
+     if(S.eyeMode==='happy'){const rr=Math.hypot(u-eu,w-ev+.06);if(rr>.08&&rr<.18&&w>ev-.05)f=true}
+     else if((u-eu)**2/(.0144*S.eyeW*S.eyeW)+(w-ev)**2/(.04*eyeR*eyeR*S.eyeW*S.eyeW)<1)f=true}
     const m=S.evilFace&&(S.mouth==='smile'||S.mouth==='flat')?'grin':S.mouth;
     if(m==='smile'){const rr=Math.hypot(u,w-.12);if(rr>.44&&rr<.6&&w<.02&&Math.abs(u)<.5)f=true}
     else if(m==='flat'){if(Math.abs(w+.36)<.07&&Math.abs(u)<.42)f=true}
     else if(m==='small'){if(Math.abs(w+.36)<.06&&Math.abs(u)<.2)f=true}
     else if(m==='o'){if(u*u/.012+(w+.36)**2/.016<1)f=true}
     else if(m==='yawn'){if(u*u/.05+(w+.33)**2/(.004+.1*S.open*S.open)<1)f=true}
+    else if(m==='laugh'){if(w<-.06&&u*u/.15+(w+.06)**2/(.03+.13*S.open)<1)f=true}
     else if(m==='talk'){if(u*u/.11+(w+.3)**2/(.004+.035*S.open)<1)f=true}
     else if(m==='grin'||m==='grinOpen'){const rr=Math.hypot(u,w-.22),th=m==='grinOpen'?.09+.16*S.open:.09;if(rr>.7-th&&rr<.7&&w<.06&&Math.abs(u)<.74)f=true}
    }
