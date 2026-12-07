@@ -705,7 +705,8 @@ $('#fsb').onclick=toggleFS;
 const OWNER='julian';          // nombre de usuario del dueño (provisional)
 const STOP_DATE='13/11/1999';  // día en que se apagó el ordenador (provisional)
 const STOP_TIME='03:47';
-const PASS_HASH=null;          // huella SHA-256 de la contraseña: todavía no hay contraseña válida
+const PASS_HASH='0c9a4577a1c63a51c8d3f37e14dce6c0737026e1445701c80a563c8014385cc0'; // huella SHA-256 de la contraseña (en minúsculas)
+const PASS_HINT='Se comprueba al encender y se pierde al olvidar. (7)';
 const boot=$('#boot'),bootdlg=$('#bootdlg');
 let AC=null;
 function snd(type){
@@ -765,11 +766,12 @@ function showLogin(){
  <div class="lgnf"><div>Escriba un nombre de usuario y una contraseña para iniciar sesión en Aurora 98.</div>
  <label class="lgnr"><span><u>N</u>ombre de usuario:</span><input class="sk" id="liu" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
  <label class="lgnr"><span><u>C</u>ontraseña:</span><input class="sk" id="lip" type="password" autocomplete="off"></label></div>
- <div class="lgnbt"><button class="btn" id="liok">Aceptar</button><button class="btn" id="lican">Cancelar</button></div></div></div>`;
+ <div class="lgnbt"><button class="btn" id="liok">Aceptar</button><button class="btn" id="lican">Cancelar</button><button class="btn" id="lihint">Pista...</button></div></div></div>`;
  const u=$('#liu'),p=$('#lip');u.value=OWNER;
  if(ptype==='mouse')setTimeout(()=>p.focus(),50);
  const go=()=>tryLogin(u.value,p.value);
  $('#liok').onclick=go;p.onkeydown=u.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+ $('#lihint').onclick=()=>bootMsg('Pista de contraseña','Pista para el usuario '+OWNER+':\n\n«'+PASS_HINT+'»','info',()=>{if(ptype==='mouse')p.focus()});
  $('#lican').onclick=$('#li .tbb').onclick=()=>bootMsg('Aurora 98','Debe escribir la contraseña de este usuario para usar el equipo.','info');
  snd('chime');
  setTimeout(showDownload,4500);
@@ -777,9 +779,9 @@ function showLogin(){
 async function hashStr(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function tryLogin(user,pass){
  let ok=false;
- if(PASS_HASH&&user.trim().toLowerCase()===OWNER){try{ok=(await hashStr(pass))===PASS_HASH}catch(_){}}
+ if(PASS_HASH&&user.trim().toLowerCase()===OWNER){try{ok=(await hashStr(pass.trim().toLowerCase()))===PASS_HASH}catch(_){}}
  if(ok){boot.style.display='none';bootdlg.innerHTML='';openApp('notepad',{name:'Léame.txt',text:README});return}
- bootMsg('Error al iniciar sesión','La contraseña especificada no es correcta.\nCompruebe que la tecla BLOQ MAYÚS no está activada y vuelva a escribirla.','error',()=>{const p=$('#lip');if(p){p.value='';if(ptype==='mouse')p.focus()}});
+ bootMsg('Error al iniciar sesión','La contraseña especificada no es correcta.\n\nPista de contraseña: «'+PASS_HINT+'»','error',()=>{const p=$('#lip');if(p){p.value='';if(ptype==='mouse')p.focus()}});
 }
 function bootMsg(title,text,icon,cb){
  snd(icon==='error'?'err':'note');
