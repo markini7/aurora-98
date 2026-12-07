@@ -26,3 +26,9 @@ La carpeta `bocetos/` tiene pruebas del diseño de Chip, con todas sus animacion
 
 La web se publica con GitHub Pages desde la raíz de `main`:
 https://markini7.github.io/aurora-98/
+
+## Ideas para más adelante
+
+- **Chat con Chip "de guion", al estilo de los chatbots de 1998:** una ventana donde el jugador escribe y Chip responde
+  detectando palabras clave, con respuestas que cambian según el punto de la partida. Sirve también como sistema de pistas
+  graduadas y, en la segunda parte, para inquietar al jugador. Sin internet y sin modelos de IA reales.
