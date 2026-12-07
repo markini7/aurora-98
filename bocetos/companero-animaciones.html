@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compañero - animaciones</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#008080;font:12px Tahoma,Verdana,sans-serif;padding:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:center;user-select:none}
+.win{background:#c0c0c0;padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.tb{height:20px;display:flex;align-items:center;padding:0 4px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;white-space:nowrap;overflow:hidden}
+.wb{padding:8px}
+#comp .wb{display:flex;flex-direction:column;gap:10px;width:372px}
+.balloon{position:relative;background:#ffffe1;border:1px solid #000;border-radius:6px;padding:6px 8px;min-height:44px;white-space:pre-line;line-height:1.4;visibility:hidden}
+.balloon.show{visibility:visible}
+.balloon::after{content:"";position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#ffffe1;filter:drop-shadow(0 1px 0 #000)}
+.stage{position:relative;background:#020a02;height:330px;overflow:hidden;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000;display:grid;place-items:center;transition:background .3s}
+.stage.evil{background:#0c0101}
+pre{margin:0;font:10px/10px "Courier New",Courier,monospace;letter-spacing:0;will-change:transform}
+.pt{position:absolute;font:bold 18px "Courier New",monospace;pointer-events:none;animation:up 1.8s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-70px)}}
+.stage.scan::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);pointer-events:none}
+#ctl .wb{width:390px;display:flex;flex-direction:column;gap:8px}
+fieldset{border:0;margin:0;padding:14px 8px 8px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,1px 1px #fff,inset 2px 2px #fff;position:relative;display:flex;flex-wrap:wrap;gap:5px}
+legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
+.btn{background:#c0c0c0;border:0;padding:4px 9px;min-height:24px;font:inherit;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;cursor:default}
+.btn:active,.btn.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;padding:5px 8px 3px 10px}
+.btn.red{color:#a00000;font-weight:bold}
+textarea{width:100%;height:46px;resize:none;border:0;padding:4px 6px;font:13px "Courier New",monospace;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #0a0a0a;outline:none}
+.opt{display:flex;align-items:center;gap:6px}
+.status{padding:3px 6px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fake{position:fixed;z-index:5;width:190px}
+.fake .wb{background:#fff;height:70px;margin:2px;padding:4px;font:12px "Courier New",monospace}
+</style></head><body>
+<div class="win" id="comp"><div class="tb">Compañero</div><div class="wb">
+ <div class="balloon" id="bal"></div>
+ <div class="stage scan" id="stage"><pre id="face"></pre></div>
+ <div class="status" id="st">Listo</div>
+</div></div>
+<div class="win" id="ctl"><div class="tb">Panel de pruebas</div><div class="wb">
+ <fieldset><legend>1. En reposo</legend>
+  <button class="btn" data-a="lookAround">Curiosear</button><button class="btn" data-a="whistle">Silbar</button>
+  <button class="btn" data-a="yawn">Bostezar</button><button class="btn" data-a="sleep">Dormirse</button><button class="btn" data-a="knock">Toc toc</button>
+ </fieldset>
+ <fieldset><legend>2. Reacciones</legend>
+  <button class="btn" id="openWin">Abrir programa</button><button class="btn" id="badPass">Contraseña mala</button>
+  <button class="btn" id="lostMine">Perder al Buscaminas</button><button class="btn" id="talk">Hablar</button><button class="btn" data-a="think">Pensar</button>
+  <textarea id="ta" placeholder="Escribe aquí y mira lo que hace…"></textarea>
+ </fieldset>
+ <fieldset><legend>3. Aparecer e irse</legend>
+  <button class="btn" data-a="appear">Aparecer</button><button class="btn" data-a="vanish">Irse</button>
+ </fieldset>
+ <fieldset><legend>4. Rarezas (primera parte)</legend>
+  <button class="btn" data-a="redFlash">Fogonazo rojo</button><button class="btn" data-a="lookBehind">Mirar detrás de ti</button>
+  <button class="btn" data-a="stare">Mirarte fijo</button><button class="btn" data-a="smileVanish">Sonrisa borrada</button>
+ </fieldset>
+ <fieldset><legend>5. Modo malo</legend>
+  <button class="btn red" id="evilBtn">Volverse malo</button>
+  <button class="btn" data-a="laughSilent">Risa muda</button><button class="btn" data-a="approach">Acercarse</button><button class="btn" data-a="staticBurst">Estática</button>
+ </fieldset>
+ <fieldset><legend>Eventos aleatorios</legend>
+  <label class="opt"><input type="checkbox" id="auto" checked> Hacer cosas solo cuando no tocas nada</label>
+  <label class="opt"><input type="checkbox" id="weird" checked> Incluir rarezas de vez en cuando</label>
+ </fieldset>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const face=$('#face'),stage=$('#stage'),bal=$('#bal'),stat=$('#st');
+const GREEN='#39ff6a',RED='#ff3b30';
+const ROWS=32,COLS=56,R0=10,CW=.6,RAMP=' .:-=+*#%@',NOISE='#%@*+=-:.';
+const Lv=(()=>{const l=[-.5,.6,.65],m=Math.hypot(...l);return l.map(x=>x/m)})();
+let px=innerWidth/2,py=innerHeight/2,lastInput=performance.now(),lastKey=0,evil=false,act=null,a=0,b=0,blinkT=0,nextBlink=0,nextIdle=0,hidden=false,lookEl=null;
+const LINES=['¡Hola! Soy tu compañero.\n¿En qué te ayudo hoy?','Parece que estás buscando algo.\n¿Quieres ayuda?','Puedo enseñarte dónde está todo.','¿Sabías que puedes mover las ventanas arrastrando la barra azul?'];
+function input(x,y){px=x;py=y;lastInput=performance.now();if(act&&act.name==='sleep'){play('wake')}else if(act&&act.soft)act=null}
+addEventListener('mousemove',e=>input(e.clientX,e.clientY));
+addEventListener('touchstart',e=>input(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+addEventListener('touchmove',e=>input(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+$('#ta').addEventListener('input',()=>{lastKey=lastInput=performance.now();if(act&&act.name==='sleep')play('wake')});
+function spark(txt,x,y,dx){const s=document.createElement('span');s.className='pt';s.textContent=txt;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(dx||0)+'px');s.style.color=evil?RED:GREEN;s.style.textShadow='0 0 4px '+(evil?RED:GREEN);stage.appendChild(s);setTimeout(()=>s.remove(),1900)}
+let typing=null;
+function say(t,ms){clearInterval(typing);bal.classList.add('show');let k=0;bal.textContent='';typing=setInterval(()=>{bal.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(typing)},35);clearTimeout(say.h);say.h=setTimeout(()=>bal.classList.remove('show'),ms||Math.max(2500,t.length*35+1800))}
+function hush(){clearInterval(typing);bal.classList.remove('show')}
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,bump=x=>Math.sin(Math.PI*Math.min(1,Math.max(0,x)));
+// Cada animación: dur (ms), soft (se corta si mueves el ratón), f(S, p, ms) modifica el estado del fotograma
+const A={
+ lookAround:{dur:3600,soft:1,f(S,p,e){S.look=[.65*Math.sin(e/1800*Math.PI*2)*(e<3000?1:0),.12]}},
+ whistle:{dur:4200,soft:1,f(S,p,e){S.mouth='o';S.eye=.55;S.look=[.18*Math.sin(e/500),-.08];if(e%650<17)spark('♪',190+Math.random()*30,150,30+Math.random()*30)}},
+ yawn:{dur:2400,f(S,p){const o=bump(p);S.mouth='yawn';S.open=o;S.eye=1-.92*o;S.look=[0,-.25*o]}},
+ sleep:{dur:1e9,f(S,p,e){S.eye=.06;S.blink=0;S.mouth='small';S.look=[.1,.32];if(e%1100<17)spark(['z','z','Z'][(e/1100|0)%3],215,140,40)}},
+ wake:{dur:900,f(S,p){S.eyeW=1.25;S.mouth='o';S.scale=1+.06*bump(p*2);S.shake=p<.3?3:0}},
+ knock:{dur:2600,f(S,p,e){S.look=[0,0];const k=[.15,.32,.49].some(t=>p>t&&p<t+.06);S.scale=k?1.12:1;S.wobble=k?4:0;if(k&&e%400<17)spark('toc',150+Math.random()*80,90,0)}},
+ think:{dur:2600,f(S,p,e){S.look=[.35,-.4];S.mouth='small';bal.classList.add('show');bal.textContent='Mmm'+'.'.repeat(1+(e/350|0)%3)}},
+ talk:{dur:3000,f(S,p,e){S.mouth='talk';S.open=Math.abs(Math.sin(e/85))*(p<.85?1:0)}},
+ surprised:{dur:1000,f(S,p){S.eyeW=1.3;S.mouth='o';S.scale=1+.08*bump(p*3);S.shake=p<.25?4:0}},
+ laughSmall:{dur:1700,f(S,p,e){S.mouth='talk';S.open=.4+.6*Math.abs(Math.sin(e/65));S.eye=.4;S.bob=3*Math.sin(e/65)}},
+ appear:{dur:1700,f(S,p){S.appear=ease(p);S.scale=.75+.25*ease(p)}},
+ vanish:{dur:1300,f(S,p){S.sy=p<.55?1-.96*ease(p/.55):.04;S.sx=p<.55?1:Math.max(.02,1-ease((p-.55)/.45));},end(){hidden=true;setTimeout(()=>{hidden=false;play('appear')},1600)}},
+ redFlash:{dur:110,f(S){S.color=RED;S.evilFace=1}},
+ lookBehind:{dur:3200,f(S,p){S.look=[.12,-.85];S.eyeW=1.2;S.blink=0;S.mouth='flat'}},
+ stare:{dur:4800,f(S){S.look=[0,0];S.blink=0;S.eyeW=1.1;S.mouth='flat'}},
+ smileVanish:{dur:1500,f(S){S.mouth='flat'}},
+ corrupt:{dur:2600,f(S,p,e){S.noise=.04+.5*bump(p);S.color=Math.random()<p?RED:GREEN;S.shake=6*p;S.evilFace=p>.6;stage.classList.toggle('evil',p>.5)},end(){evil=true;say('Ya me acuerdo de todo.',3500)}},
+ laughSilent:{dur:2200,f(S,p,e){S.open=.3+.7*Math.abs(Math.sin(e/60));S.mouth='grinOpen';S.shake=2;S.bob=2*Math.sin(e/60)}},
+ approach:{dur:3600,f(S,p){S.scale=1+.55*(p<.4?ease(p/.4):p<.8?1:1-ease((p-.8)/.2));S.look=[0,0];S.blink=0}},
+ staticBurst:{dur:1000,f(S,p){S.noise=.55*bump(p);S.shake=5}}
+};
+function play(n){const d=A[n];act={name:n,t0:performance.now(),...d};stat.textContent='Animación: '+n;if(n!=='think'&&n!=='talk')hush()}
+document.querySelectorAll('[data-a]').forEach(bt=>bt.onclick=()=>play(bt.dataset.a));
+$('#talk').onclick=()=>{const t=LINES[Math.random()*LINES.length|0];say(t);play('talk');act.dur=t.length*35+600};
+$('#badPass').onclick=()=>{play('surprised');setTimeout(()=>{say(evil?'…':'Uy, esa no era. ¡Prueba otra vez!');play('talk');act.dur=1400},900)};
+$('#lostMine').onclick=()=>{play('laughSmall');say(evil?'':'¡Bum! Je, je. Otra vez será.')};
+$('#openWin').onclick=()=>{const w=document.createElement('div');w.className='win fake';w.innerHTML='<div class="tb">Sin título - Bloc de notas</div><div class="wb"></div>';w.style.left=(20+Math.random()*(innerWidth-230))+'px';w.style.top=(20+Math.random()*(innerHeight-130))+'px';document.body.appendChild(w);lookEl=w;play('lookAt');setTimeout(()=>{w.remove();if(lookEl===w)lookEl=null},3000)};
+A.lookAt={dur:2600,f(S){if(lookEl){const r=lookEl.getBoundingClientRect();S.target=[r.left+r.width/2,r.top+r.height/2]}}};
+$('#evilBtn').onclick=()=>{if(evil){evil=false;stage.classList.remove('evil');$('#evilBtn').textContent='Volverse malo';play('appear');return}play('corrupt');$('#evilBtn').textContent='Volver a ser bueno'};
+function idlePick(){
+ const weird=$('#weird').checked&&Math.random()<.3;
+ if(evil)return ['laughSilent','approach','staticBurst','knock','stare'][Math.random()*5|0];
+ if(weird)return ['redFlash','lookBehind','stare','smileVanish'][Math.random()*4|0];
+ return ['lookAround','whistle','knock','lookAround','talk'][Math.random()*5|0];
+}
+function render(t){
+ const S={look:null,target:null,eye:1,eyeW:1,blink:1,mouth:'smile',open:0,color:evil?RED:GREEN,sx:1,sy:1,scale:1,noise:evil?.015:0,shake:0,wobble:0,bob:0,appear:1,evilFace:evil};
+ if(act){const e=t-act.t0,p=Math.min(1,e/act.dur);act.f(S,p,e);if(p>=1){const en=act.end;act=null;stat.textContent=evil?'Modo malo':'Listo';en&&en()}}
+ // eventos aleatorios
+ const idle=t-lastInput;
+ if(!act&&!hidden&&$('#auto').checked&&idle>3000&&t>nextIdle){
+  const n=(!evil&&idle>30000)?'yawn':idlePick();
+  if(n==='talk')$('#talk').onclick();else play(n);
+  if(n==='yawn')A.yawn.end=()=>{if(performance.now()-lastInput>30000)play('sleep')};else A.yawn.end=null;
+  nextIdle=t+3500+Math.random()*4500;
+ }
+ if(idle<3000)nextIdle=Math.max(nextIdle,t+1500);
+ if(hidden){face.textContent=(' '.repeat(COLS)+'\n').repeat(ROWS/2)+' '.repeat(COLS/2)+'.';face.style.color=S.color;return}
+ // a dónde mira
+ const r=stage.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let ta,tb;
+ if(S.look){[ta,tb]=S.look}
+ else{let [qx,qy]=S.target||(t-lastKey<1500?(()=>{const k=$('#ta').getBoundingClientRect();return[k.left+k.width/2,k.top+k.height/2]})():[px,py]);
+  ta=Math.max(-.5,Math.min(.5,Math.atan((qx-cx)/260)));tb=Math.max(-.5,Math.min(.5,Math.atan((qy-cy)/260)));
+  if(idle>4000&&!S.target&&t-lastKey>1500){ta=0;tb=0}}
+ a+=(ta-a)*.12;b+=(tb-b)*.12;
+ // parpadeo
+ if(t>nextBlink){blinkT=t;nextBlink=t+2000+Math.random()*4000}
+ const bt=(t-blinkT)/160,bl=S.blink&&bt<1?Math.abs(1-2*bt)*.9+.1:1;
+ const eyeR=Math.max(.06,S.eye*bl);
+ const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),R=R0*S.scale;
+ let out='';
+ for(let j=0;j<ROWS;j++){
+  for(let i=0;i<COLS;i++){
+   const X=(i+.5-COLS/2)*CW,Y=(ROWS/2-j-.5),x=X/(R*S.sx),y=Y/(R*S.sy),d2=x*x+y*y;
+   if(d2>1){out+=(S.noise&&Math.random()<S.noise*.25&&d2<1.6)?NOISE[Math.random()*NOISE.length|0]:' ';continue}
+   const z=Math.sqrt(1-d2),br=.62+.38*Math.max(0,x*Lv[0]+y*Lv[1]+z*Lv[2]);
+   const x1=x*ca-z*sa,z1=x*sa+z*ca,w=y*cb+z1*sb,z2=-y*sb+z1*cb,u=x1;
+   let f=false;
+   if(z2>.15){
+    for(const ex of[-.34,.34]){
+     if(S.evilFace){const wc=.22-.45*(u-ex)*(-Math.sign(ex));if((u-ex)**2/.024+(w-wc)**2/.009<1)f=true}
+     else if((u-ex)**2/(.0144*S.eyeW*S.eyeW)+(w-.26)**2/(.04*eyeR*eyeR*S.eyeW*S.eyeW)<1)f=true}
+    const m=S.evilFace&&(S.mouth==='smile'||S.mouth==='flat')?'grin':S.mouth;
+    if(m==='smile'){const rr=Math.hypot(u,w-.12);if(rr>.44&&rr<.6&&w<.02&&Math.abs(u)<.5)f=true}
+    else if(m==='flat'){if(Math.abs(w+.36)<.07&&Math.abs(u)<.42)f=true}
+    else if(m==='small'){if(Math.abs(w+.36)<.06&&Math.abs(u)<.2)f=true}
+    else if(m==='o'){if(u*u/.012+(w+.36)**2/.016<1)f=true}
+    else if(m==='yawn'){if(u*u/.05+(w+.33)**2/(.004+.1*S.open*S.open)<1)f=true}
+    else if(m==='talk'){if(u*u/.11+(w+.3)**2/(.004+.035*S.open)<1)f=true}
+    else if(m==='grin'||m==='grinOpen'){const rr=Math.hypot(u,w-.3),th=m==='grinOpen'?.12+.14*S.open:.12;if(rr>.66-th&&rr<.72&&w<-.08&&Math.abs(u)<.8)f=true}
+   }
+   let c=f?' ':RAMP[Math.max(1,Math.round(br*(RAMP.length-1)))];
+   if(S.appear<1&&Math.random()>S.appear)c=Math.random()<.5?NOISE[Math.random()*NOISE.length|0]:' ';
+   else if(S.noise&&Math.random()<S.noise)c=NOISE[Math.random()*NOISE.length|0];
+   out+=c;
+  }
+  out+='\n';
+ }
+ face.textContent=out;
+ face.style.color=S.color;face.style.textShadow='0 0 4px '+S.color;
+ const sh=S.shake?[(Math.random()-.5)*S.shake*2,(Math.random()-.5)*S.shake*2]:[0,0];
+ face.style.transform=`translate(${sh[0]}px,${sh[1]+S.bob}px)`;
+ stage.style.transform=S.wobble?`translate(${(Math.random()-.5)*S.wobble}px,0)`:'';
+}
+play('appear');setTimeout(()=>say(LINES[0]),1700);
+(function loop(t){render(t);requestAnimationFrame(loop)})(performance.now());
+</script></body></html>
