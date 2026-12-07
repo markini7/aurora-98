@@ -184,6 +184,20 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
 .errdlg{width:340px;left:50%;top:50%;transform:translate(-50%,-50%)}
 .slide{animation:sl .35s ease-out}
 @keyframes sl{from{transform:translateY(130%)}}
+
+/* ---------- Chip ---------- */
+#chip{position:absolute;right:14px;bottom:44px;z-index:99985;display:none;width:150px}
+#chip.on{display:block}
+.cst{position:relative;background:#020a02;border-radius:12px;height:146px;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab;box-shadow:0 0 0 2px #0d2a10,0 0 10px rgba(57,255,106,.25),3px 4px 0 rgba(0,0,0,.35)}
+.cst::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
+.cst pre{margin:0;font:7px/7px "Courier New",Courier,monospace;letter-spacing:0;color:#39ff6a;text-shadow:0 0 3px #39ff6a;will-change:transform}
+.cbal{position:absolute;right:0;bottom:calc(100% + 11px);width:230px;background:#ffffe1;border:1px solid #000;border-radius:7px;padding:7px 9px;white-space:pre-line;line-height:1.4;display:none;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.cbal.show{display:block}
+.cbal::after{content:"";position:absolute;right:62px;bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#ffffe1;filter:drop-shadow(0 1px 0 #000)}
+.cpt{position:absolute;font:bold 15px "Courier New",monospace;color:#39ff6a;text-shadow:0 0 4px #39ff6a;pointer-events:none;animation:cup 1.8s ease-out forwards;z-index:2}
+@keyframes cup{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-55px)}}
+.inst{padding:12px}
+.inst .dlp{margin:10px 0 4px}
 @media (pointer:coarse){
  .tb{height:26px}.tbb{width:26px;height:21px}.grip{width:22px;height:22px}
  .dd button{padding:9px 24px}.mb>button{padding:6px 10px}
@@ -200,6 +214,7 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
   <div id="tasks"></div>
   <div id="tray"><button id="fsb" aria-label="Pantalla completa"></button><button id="clock" aria-label="Fecha y hora"></button></div>
  </div>
+ <div id="chip"><div class="cbal"></div><div class="cst"><pre></pre></div></div>
  <div id="boot">
   <div id="pw"><button class="pwbtn" aria-label="Encender">
    <svg width="34" height="34" viewBox="0 0 34 34"><path d="M11 8.5a11 11 0 1 0 12 0" fill="none" stroke="#3a3528" stroke-width="3.4" stroke-linecap="round"/><path d="M17 3v13" stroke="#3a3528" stroke-width="3.4" stroke-linecap="round"/></svg>
@@ -383,6 +398,7 @@ function bindIcons(box,open){
 const README='Esto es una demo de la interfaz.\n\nMueve las ventanas, ábrelas a pantalla completa, prueba el menú Inicio o echa una partida al buscaminas.';
 const FS={
  'C:':{k:'hdd',c:{
+  'Mis descargas':{k:'folder',c:{'chip.exe':{k:'chip',app:'chip'}}},
   'Mis documentos':{k:'folder',c:{
    'ideas.txt':{k:'note',t:'Cambiar la pila del reloj del ordenador, se atrasa.\nBuscar el manual de la impresora.\nGrabar copia de seguridad en disquetes.'},
    'lista.txt':{k:'note',t:'Pan\nPilas para el mando\nDisquetes (caja de 10)\nCinta de vídeo virgen'},
@@ -466,6 +482,7 @@ function calc(b){
 const FACE={
  ok:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><rect x="11" y="11" width="3" height="3"/><rect x="18" y="11" width="3" height="3"/><path d="M10 19q6 6 12 0" stroke="#000" stroke-width="1.8" fill="none"/>',
  oh:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><rect x="11" y="10" width="3" height="4"/><rect x="18" y="10" width="3" height="4"/><circle cx="16" cy="21" r="3" fill="none" stroke="#000" stroke-width="1.8"/>',
+ chip:'<rect x="2" y="2" width="28" height="28" rx="6" fill="#031203" stroke="#0d2a10"/><circle cx="16" cy="16" r="10" fill="#39ff6a"/><ellipse cx="12.5" cy="13.5" rx="1.6" ry="2.4" fill="#031203"/><ellipse cx="19.5" cy="13.5" rx="1.6" ry="2.4" fill="#031203"/><path d="M10.5 18q5.5 5 11 0" stroke="#031203" stroke-width="1.8" fill="none"/>',
  dead:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><path d="M10 10l4 4M14 10l-4 4M18 10l4 4M22 10l-4 4" stroke="#000" stroke-width="1.5"/><path d="M10 23q6-6 12 0" stroke="#000" stroke-width="1.8" fill="none"/>',
  win:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><path d="M7 12h18" stroke="#000" stroke-width="1.5"/><rect x="9" y="11" width="6" height="4" rx="1"/><rect x="17" y="11" width="6" height="4" rx="1"/><path d="M10 19q6 6 12 0" stroke="#000" stroke-width="1.8" fill="none"/>'
 };
@@ -482,7 +499,7 @@ function mines(b,w){
  function plant(s){const safe=[s,...nb(s)];let k=0;while(k<M){const i=Math.random()*R*C|0;if(mine[i]||safe.includes(i))continue;mine[i]=true;k++}}
  function reveal(i){
   if(st[i]!==0)return;
-  if(mine[i]){over=true;boom=i;clearInterval(tm);setFace('dead');return}
+  if(mine[i]){over=true;boom=i;clearInterval(tm);setFace('dead');if(typeof chipEvent==='function')chipEvent('boom');return}
   const s=[i];while(s.length){const j=s.pop();if(st[j]!==0)continue;st[j]=1;if(!cnt(j))nb(j).forEach(k=>{if(st[k]===0&&!mine[k])s.push(k)})}
   if(st.filter(x=>x===1).length===R*C-M){over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}})}
  }
@@ -634,16 +651,17 @@ const APPS={
   menu:w=>[{t:'Archivo',items:[['Nuevo',()=>w.clear()],'-',['Salir',()=>close(w)]]},{t:'Imagen',items:[['Borrar imagen',()=>w.clear()]]}]}),
  date:()=>makeWin({title:'Fecha y hora',icon:'clock',w:410,dialog:true,center:true,body:datewin}),
  run:()=>makeWin({title:'Ejecutar',icon:'run',w:360,dialog:true,center:true,body:runwin}),
+ chip:()=>{chipInstall();return {}},
  shut:()=>makeWin({title:'Apagar el sistema',icon:'power',w:320,dialog:true,center:true,body:shutwin})
 };
-const SINGLE={calc:1,mines:1,date:1,run:1,shut:1};
+const SINGLE={chip:1,calc:1,mines:1,date:1,run:1,shut:1};
 function openApp(id,a){
  if(SINGLE[id]){const ex=wins.find(x=>x.app===id);if(ex){restore(ex);return ex}}
- const w=APPS[id](a);w.app=id;return w;
+ const w=APPS[id](a);w.app=id;if(w.el&&typeof chipEvent==='function')chipEvent('open',w);return w;
 }
 
 /* ---------- escritorio ---------- */
-const DESK=[['pc','Mi PC','pc'],['docs','Mis documentos','folder'],['bin','Papelera de reciclaje','bin'],['paint','Dibujo','paint'],['mines','Buscaminas','mine'],['readme','Léame.txt','note']];
+const DESK=[['pc','Mi PC','pc'],['docs','Mis documentos','folder'],['bin','Papelera de reciclaje','bin'],['paint','Dibujo','paint'],['mines','Buscaminas','mine'],['readme','Léame.txt','note'],['chip','chip.exe','chip']];
 desk.innerHTML=DESK.map(([k,n,i])=>`<button class="ic" data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
 bindIcons(desk,k=>k==='readme'?openApp('notepad',{name:'Léame.txt',text:README}):openApp(k));
 
@@ -730,7 +748,7 @@ async function typeLines(el,lines,speed){
 }
 let booting=false;
 async function runBoot(){
- if(booting)return;booting=true;
+ if(booting)return;booting=true;chipHide();
  boot.style.display='block';bootdlg.innerHTML='';
  [...wins].forEach(close);cascade=0;
  // 0. botón de encendido
@@ -780,7 +798,7 @@ async function hashStr(t){const b=await crypto.subtle.digest('SHA-256',new TextE
 async function tryLogin(user,pass){
  let ok=false;
  if(PASS_HASH&&user.trim().toLowerCase()===OWNER){try{ok=(await hashStr(pass.trim().toLowerCase()))===PASS_HASH}catch(_){}}
- if(ok){boot.style.display='none';bootdlg.innerHTML='';openApp('notepad',{name:'Léame.txt',text:README});return}
+ if(ok){boot.style.display='none';bootdlg.innerHTML='';return}
  bootMsg('Error al iniciar sesión','La contraseña especificada no es correcta.\n\nPista de contraseña: «'+PASS_HINT+'»','error',()=>{const p=$('#lip');if(p){p.value='';if(ptype==='mouse')p.focus()}});
 }
 function bootMsg(title,text,icon,cb){
@@ -810,10 +828,124 @@ async function showDownload(){
  op.onclick=()=>bootMsg('Aurora Descargas','Inicie sesión para abrir chip.exe.','info');
 }
 
+/* ---------- Chip (forma normal) ---------- */
+const chipEl=$('#chip'),cst=$('.cst',chipEl),cface=$('pre',chipEl),cbal=$('.cbal',chipEl);
+const C_ROWS=20,C_COLS=32,C_R0=7.6,C_RAMP=' .:-=+*#%@',C_NOISE='#%@*+=-:.';
+const C_L=(()=>{const l=[-.5,.6,.65],m=Math.hypot(...l);return l.map(x=>x/m)})();
+const C_LINES=['Parece que estás buscando algo.\n¿Quieres ayuda?','Puedo enseñarte dónde está todo.','¿Sabías que puedes mover las ventanas arrastrando la barra azul?','Si me necesitas, aquí estoy.','¿Echamos una partida al Buscaminas?'];
+let chipOn=false,chipInstalled=false,cpx=0,cpy=0,cLast=performance.now(),cKeyEl=null,cKeyT=0,cAct=null,cYaw=0,cPitch=0,cBlinkT=0,cNextBlink=0,cNextIdle=0,cLook=null,cTyping=null,cRaf=0;
+const cEase=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,cBump=x=>Math.sin(Math.PI*Math.min(1,Math.max(0,x)));
+function cInput(x,y){cpx=x;cpy=y;cLast=performance.now();if(cAct&&cAct.name==='sleep')chipPlay('wake');else if(cAct&&cAct.soft)cAct=null}
+document.addEventListener('pointermove',e=>cInput(e.clientX,e.clientY),true);
+document.addEventListener('pointerdown',e=>cInput(e.clientX,e.clientY),true);
+document.addEventListener('input',e=>{if(!chipOn)return;if(e.target.matches('textarea,input')){cKeyEl=e.target;cKeyT=cLast=performance.now();if(cAct&&cAct.name==='sleep')chipPlay('wake')}},true);
+function cSpark(txt,x,y,dx){const s=document.createElement('span');s.className='cpt';s.textContent=txt;s.style.left=x+'%';s.style.top=y+'%';s.style.setProperty('--dx',(dx||0)+'px');cst.appendChild(s);setTimeout(()=>s.remove(),1900)}
+function chipSay(t,ms){clearInterval(cTyping);cbal.classList.add('show');let k=0;cbal.textContent='';cTyping=setInterval(()=>{cbal.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(cTyping)},35);clearTimeout(chipSay.h);chipSay.h=setTimeout(()=>cbal.classList.remove('show'),ms||Math.max(3000,t.length*35+2200));chipPlay('talk');cAct.dur=t.length*35+500}
+function cHush(){clearInterval(cTyping);cbal.classList.remove('show')}
+const CA={
+ lookAround:{dur:7600,soft:1,f(S,p,e){const side=this.side||(this.side=Math.random()<.5?-1:1);let h,dir;
+  if(e<3400){h=side*.5;dir=side}else if(e<6900){h=-side*.5;dir=-side}else{h=0;dir=0}
+  S.look=[h,.06];S.slow=1;if(dir){const k=e<3400?e:e-3400;S.eyeShift=[dir*.06+.045*Math.sin(k/650),.035*Math.sin(k/900+1)]}}},
+ whistle:{dur:4200,soft:1,f(S,p,e){S.mouth='o';S.eye=.55;S.look=[.18*Math.sin(e/500),-.08];if(e%650<17)cSpark('♪',55+Math.random()*10,45,25)}},
+ yawn:{dur:2400,f(S,p){const o=cBump(p);S.mouth='yawn';S.open=o;S.eye=1-.92*o;S.look=[0,-.25*o]}},
+ sleep:{dur:1e9,f(S,p,e){S.eye=.06;S.blink=0;S.mouth='small';S.look=[.1,.32];if(e%1100<17)cSpark(['z','z','Z'][(e/1100|0)%3],62,35,30)}},
+ wake:{dur:900,f(S,p){S.eyeW=1.25;S.mouth='o';S.scale=1+.06*cBump(p*2);S.shake=p<.3?2:0}},
+ knock:{dur:2600,f(S,p,e){S.look=[0,0];const k=[.15,.32,.49].some(t=>p>t&&p<t+.06);S.scale=k?1.12:1;S.wobble=k?3:0;if(k&&e%400<17)cSpark('toc',30+Math.random()*30,20,0)}},
+ talk:{dur:3000,f(S,p,e){S.mouth='talk';S.open=Math.abs(Math.sin(e/85))*(p<.9?1:0)}},
+ surprised:{dur:1000,f(S,p){S.eyeW=1.3;S.mouth='o';S.scale=1+.08*cBump(p*3);S.shake=p<.25?3:0}},
+ laugh:{dur:2000,f(S,p,e){const env=Math.min(1,p/.15,(1-p)/.2),ha=Math.abs(Math.sin(e/95));
+  S.look=[.08*Math.sin(e/400),-(.42+.1*ha)*env];S.mouth=env>.3?'laugh':'smile';S.open=.45+.55*ha;S.eyeMode=env>.3?'happy':'';S.bob=-2*ha*env}},
+ appear:{dur:1700,f(S,p){S.appear=cEase(p);S.scale=.75+.25*cEase(p)}},
+ lookAt:{dur:2600,f(S){if(cLook&&cLook.isConnected){const r=cLook.getBoundingClientRect();S.target=[r.left+r.width/2,r.top+r.height/2]}}}
+};
+function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush()}
+function chipShow(){
+ if(chipOn)return;chipOn=chipInstalled=true;chipEl.classList.add('on');chipEl.style.left='';chipEl.style.top='';chipEl.style.right='';chipEl.style.bottom='';
+ chipPlay('appear');setTimeout(()=>chipSay('¡Hola, '+OWNER+'! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?'),1800);
+ cNextIdle=performance.now()+9000;if(!cRaf)cRaf=requestAnimationFrame(chipLoop);
+}
+function chipHide(){chipOn=false;chipEl.classList.remove('on');cHush();cancelAnimationFrame(cRaf);cRaf=0}
+function chipInstall(){
+ if(chipInstalled){if(!chipOn)chipShow();else chipSay('¡Ya estoy aquí!');return}
+ makeWin({title:'Instalación de Chip',icon:'chip',w:340,dialog:true,center:true,body:(b,w)=>{
+  b.innerHTML=`<div class="inst"><div class="mbx" style="padding:4px 0 0">${svg('chip',32)}<div class="mt">Instalando Chip, tu compañero...</div></div><div class="dlp sk"><span></span></div><div class="it" style="color:#404040">Copiando archivos...</div></div>`;
+  const bar=$('.dlp span',b),it=$('.it',b),msgs=['Copiando archivos...','Copiando chip.dat...','Registrando compañero...','Casi listo...'];let k=0;
+  const iv=setInterval(()=>{k+=4;bar.style.width=Math.min(100,k)+'%';it.textContent=msgs[Math.min(3,k/26|0)];if(k>=100){clearInterval(iv);setTimeout(()=>{close(w);chipShow()},400)}},80);
+ }});
+}
+function chipEvent(type,w){
+ if(!chipOn)return;
+ if(type==='open'&&w.el){cLook=w.el;chipPlay('lookAt');
+  const t={notepad:'Parece que vas a escribir algo.',mines:'¡Buscaminas! Ten cuidado dónde pinchas.',calc:'¿Hacemos cuentas?',paint:'¡Me encanta dibujar!'}[w.app];
+  if(t&&Math.random()<.5)setTimeout(()=>{if(chipOn&&(!cAct||cAct.name==='lookAt'))chipSay(t)},900)}
+ if(type==='boom'){chipPlay('laugh');setTimeout(()=>chipOn&&chipSay('¡Bum! Je, je. Otra vez será.'),1900)}
+}
+// arrastrar a Chip; un toque sin arrastrar le hace hablar
+cst.addEventListener('pointerdown',e=>{
+ e.preventDefault();const r=chipEl.getBoundingClientRect(),sr=scr.getBoundingClientRect(),x0=(r.left-sr.left)/S,y0=(r.top-sr.top)/S;let moved=false;
+ track(cst,e,(dx,dy)=>{if(Math.hypot(dx,dy)>4)moved=true;if(!moved)return;
+  chipEl.style.right=chipEl.style.bottom='auto';chipEl.style.left=Math.max(0,Math.min(W-150,x0+dx))+'px';chipEl.style.top=Math.max(70,Math.min(H-30-146,y0+dy))+'px'},
+ ()=>{if(!moved){if(cAct&&cAct.name==='sleep')chipPlay('wake');else chipSay(C_LINES[Math.random()*C_LINES.length|0])}});
+});
+function chipIdlePick(){return ['lookAround','whistle','knock','lookAround','talk'][Math.random()*5|0]}
+function chipLoop(t){
+ cRaf=requestAnimationFrame(chipLoop);if(!chipOn)return;
+ const St={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,eyeMode:'',blink:1,mouth:'smile',open:0,sx:1,sy:1,scale:1,shake:0,wobble:0,bob:0,appear:1};
+ if(cAct){const e=t-cAct.t0,p=Math.min(1,e/cAct.dur);cAct.f(St,p,e);if(p>=1){const en=cAct.end;cAct=null;en&&en()}}
+ const idle=t-cLast;
+ if(!cAct&&idle>4000&&t>cNextIdle&&!cbal.classList.contains('show')){
+  const n=idle>40000?'yawn':chipIdlePick();
+  if(n==='talk')chipSay(C_LINES[Math.random()*C_LINES.length|0]);else chipPlay(n,true);
+  CA.yawn.end=n==='yawn'?()=>{if(performance.now()-cLast>40000)chipPlay('sleep')}:null;
+  cNextIdle=t+6000+Math.random()*7000;
+ }
+ if(idle<4000)cNextIdle=Math.max(cNextIdle,t+2500);
+ const r=cst.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,D=220*S;
+ let ta,tb;
+ if(St.look){[ta,tb]=St.look}
+ else{let q=St.target;if(!q&&cKeyEl&&t-cKeyT<1500&&cKeyEl.isConnected){const k=cKeyEl.getBoundingClientRect();q=[k.left+k.width/2,k.top+k.height/2]}
+  if(!q)q=idle>5000?[cx,cy]:[cpx,cpy];
+  ta=Math.max(-.5,Math.min(.5,Math.atan((q[0]-cx)/D)));tb=Math.max(-.5,Math.min(.5,Math.atan((q[1]-cy)/D)))}
+ const kk=St.slow?.05:.12;cYaw+=(ta-cYaw)*kk;cPitch+=(tb-cPitch)*kk;
+ if(t>cNextBlink){cBlinkT=t;cNextBlink=t+2000+Math.random()*4000}
+ const bt=(t-cBlinkT)/160,bl=St.blink&&bt<1?Math.abs(1-2*bt)*.9+.1:1,eyeR=Math.max(.06,St.eye*bl);
+ const c1=Math.cos(cYaw),s1=Math.sin(cYaw),c2=Math.cos(cPitch),s2=Math.sin(cPitch),R=C_R0*St.scale;
+ let out='';
+ for(let j=0;j<C_ROWS;j++){
+  for(let i=0;i<C_COLS;i++){
+   const x=(i+.5-C_COLS/2)*.6/(R*St.sx),y=(C_ROWS/2-j-.5)/(R*St.sy),d2=x*x+y*y;
+   if(d2>1){out+=' ';continue}
+   const z=Math.sqrt(1-d2),br=.62+.38*Math.max(0,x*C_L[0]+y*C_L[1]+z*C_L[2]);
+   const u=x*c1-z*s1,z1=x*s1+z*c1,w=y*c2+z1*s2,z2=-y*s2+z1*c2;
+   let f=false;
+   if(z2>.15){
+    for(const ex of[-.34,.34]){const eu=ex+St.eyeShift[0],ev=.26+St.eyeShift[1];
+     if(St.eyeMode==='happy'){const rr=Math.hypot(u-eu,w-ev+.06);if(rr>.08&&rr<.18&&w>ev-.05)f=true}
+     else if((u-eu)**2/(.0144*St.eyeW*St.eyeW)+(w-ev)**2/(.04*eyeR*eyeR*St.eyeW*St.eyeW)<1)f=true}
+    const m=St.mouth;
+    if(m==='smile'){const rr=Math.hypot(u,w-.12);if(rr>.44&&rr<.6&&w<.02&&Math.abs(u)<.5)f=true}
+    else if(m==='small'){if(Math.abs(w+.36)<.06&&Math.abs(u)<.2)f=true}
+    else if(m==='o'){if(u*u/.012+(w+.36)**2/.016<1)f=true}
+    else if(m==='yawn'){if(u*u/.05+(w+.33)**2/(.004+.1*St.open*St.open)<1)f=true}
+    else if(m==='laugh'){if(w<-.06&&u*u/.15+(w+.06)**2/(.03+.13*St.open)<1)f=true}
+    else if(m==='talk'){if(u*u/.11+(w+.3)**2/(.004+.035*St.open)<1)f=true}
+   }
+   let c=f?' ':C_RAMP[Math.max(1,Math.round(br*(C_RAMP.length-1)))];
+   if(St.appear<1&&Math.random()>St.appear)c=Math.random()<.5?C_NOISE[Math.random()*C_NOISE.length|0]:' ';
+   out+=c;
+  }
+  out+='\n';
+ }
+ cface.textContent=out;
+ const sh=St.shake?[(Math.random()-.5)*St.shake*2,(Math.random()-.5)*St.shake*2]:[0,0];
+ cface.style.transform=`translate(${sh[0]}px,${sh[1]+St.bob}px)`;
+ cst.style.transform=St.wobble?`translate(${(Math.random()-.5)*St.wobble}px,0)`:'';
+}
+
 addEventListener('resize',fit);
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 fit();
-if(/[?&]saltar\b/.test(location.search)){boot.style.display='none';openApp('notepad',{name:'Léame.txt',text:README})}else runBoot();
+if(/[?&]saltar\b/.test(location.search)){boot.style.display='none'}else runBoot();
 }
 </script>
 </body></html>
