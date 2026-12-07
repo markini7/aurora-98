@@ -792,7 +792,7 @@ function showLogin(){
  $('#lihint').onclick=()=>bootMsg('Pista de contraseña','Pista para el usuario '+OWNER+':\n\n«'+PASS_HINT+'»','info',()=>{if(ptype==='mouse')p.focus()});
  $('#lican').onclick=$('#li .tbb').onclick=()=>bootMsg('Aurora 98','Debe escribir la contraseña de este usuario para usar el equipo.','info');
  snd('chime');
- setTimeout(showDownload,4500);
+ setTimeout(showDownload,700);
 }
 async function hashStr(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function tryLogin(user,pass){
