@@ -105,7 +105,17 @@ Diseño de pruebas, empezando por el principio del juego:
   del Dibujo y el texto vertical del menú Inicio. Los escondites dependen de dónde esté cada cosa al ganar. La ventana
   queda con un contador 0/10; al llegar a 10, fragmento (el aviso del fragmento es provisional).
   Para probar: `?saltar&prueba` en la dirección expone `window.__prueba` (permite simular la victoria con `cheat()`).
-- **Siguiente: la rama del Dibujo** (sustituye al reloj): recibe un dato de la rama de información y da un fragmento.
+- **Cambio de dependencias:** ahora es el Buscaminas el que necesita algo de la rama de información (los "correos",
+  nombre provisional): una cuadrícula de 9 × 9 con banderas. Si pones ese patrón de banderas en un tablero sin tocar, la
+  partida se vuelve especial (se nota, por ejemplo la ventana en negro), y solo al ganar esa partida escapan las minas.
+  Ganar una partida normal no hace nada. **Falta programar el patrón** (ahora las minas escapan con cualquier victoria).
+- **Rama del Dibujo: va por su cuenta, primera versión hecha.** En el Dibujo, Archivo > Abrir... muestra `monigote.bmp`
+  (no existe en ningún otro sitio). Al abrirlo: solo queda la brocha gorda, con tinta limitada; dibujas, pulsas Jugar y
+  salen gomas de borrar de unos estuches que van a por el monigote. Si aguanta los segundos del nivel, pasas.
+  Cinco niveles: 1) fácil, aprende; 2) monigote en una esquina, poca tinta, hay que apoyarse en la pared; 3) monigote en una
+  repisa en el aire, gomas por abajo y por arriba; 4) entre dos columnas, y las gomas ya borran la tinta (hace falta doble
+  capa); 5) zona rayada donde no se puede pintar, gomas por tres lados y borran tinta. Al pasar el 5, fragmento.
+  El monigote es provisional: Marcos hará su propio dibujo en Paint para sustituirlo.
 - Pendiente técnico: la partida aún no se guarda.
 
 Preguntas abiertas para seguir (de una en una):
