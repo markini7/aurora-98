@@ -613,7 +613,7 @@ const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Se
 function datewin(b,w){
  const now=new Date();let vy=now.getFullYear(),vm=now.getMonth();
  b.innerHTML=`<div class="dt"><fieldset><legend>Fecha</legend><div class="mnav"><button class="btn sm pv" aria-label="Mes anterior">◄</button><div class="mlab sk"></div><button class="btn sm nx" aria-label="Mes siguiente">►</button></div><div class="cal sk"></div></fieldset><fieldset class="clk"><legend>Hora</legend><svg class="ana" viewBox="0 0 100 100" width="110" height="110"></svg><div class="dig sk"></div></fieldset></div><div class="mbtns"><button class="btn ok">Aceptar</button><button class="btn cn">Cancelar</button></div>`;
- const cal=$('.cal',b),lab=$('.mlab',b),ana=$('.ana',b),dig=$('.dig',b);
+ const cal=$('.cal',b),lab=$('.mlab',b),ana=$('.ana',b),dig=$('.dig',b);hmRefresh();
  function rc(){
   lab.textContent=MES[vm]+' '+vy;
   const off=(new Date(vy,vm,1).getDay()+6)%7,nd=new Date(vy,vm+1,0).getDate(),t=new Date();
@@ -966,7 +966,7 @@ const SPOTS=[
  {id:'chip',abs(){const c=chipOn?ctr(rectL(cst)):{x:W-14-75,y:H-44-73};return{x:c.x,y:c.y,z:99984}}},
  {id:'bin',host:1,via:()=>deskIc('bin').querySelector('svg')},
  {id:'bar',abs(){return{x:W*.46,y:H-33,z:99989,bottom:21}}},
- {id:'icon',host:1,stay:1,via:()=>deskIc('mines').querySelector('svg')},
+ {id:'clock',host:1,via:()=>$('#clock')},
  {id:'d1',abs(){return{x:W*.54,y:(H-30)*.42,z:5,pct:[.54,.42]}}},
  {id:'d2',abs(){return{x:W*.82,y:(H-30)*.17,z:5,pct:[.82,.17]}}},
  {id:'pc',host:1,via:()=>deskIc('pc').querySelector('svg')},
@@ -985,7 +985,7 @@ function hmRefresh(){
  document.querySelectorAll('.xview[data-hk="pc"]').forEach(v=>put('pc',v,'inl'));
  document.querySelectorAll('.tool[data-t="fill"]').forEach(t=>put('paint',t,'','inset:0;width:auto;height:auto'));
  put('start',$('.banner',smenu),'','left:0;bottom:22px;width:21px');
- put('icon',deskIc('mines'),'','top:6px;left:calc(50% - 12px)');
+ document.querySelectorAll('.clk').forEach(c=>put('clock',c,'','top:55px;left:calc(50% - 12px)'));
 }
 function hmPlaceAbs(id,p){if(!hmLive(id))return;const m=hmMake(id);m.style.zIndex=p.z;
  if(p.pct){m.style.left=`calc(${p.pct[0]*100}% - 12px)`;m.style.top=`calc(${p.pct[1]*100}% - 12px - ${p.pct[1]*30}px)`}
