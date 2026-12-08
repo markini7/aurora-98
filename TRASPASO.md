@@ -29,32 +29,29 @@ Este archivo resume todo lo decidido hasta ahora para seguir el trabajo en otra 
 
 ## Historia decidida
 
-- **Premisa:** el jugador ha comprado una casa. Sabe (falta decidir cómo se le cuenta) que perteneció a un genio de la
-  informática: el **creador anónimo de la primera criptomoneda** (inventada para el juego), que hoy vale una barbaridad.
-  Su cartera nunca apareció. En el sótano encuentra su ordenador.
+**La estructura completa del juego está en `ESTRUCTURA.md`** (escrita paso a paso y en un esquema de líneas).
+Resumen de la historia:
+
+- **Premisa:** Julián es **famoso**: creó la criptomoneda más valiosa del mundo (inventada para el juego). Desapareció y
+  nadie sabía dónde vivía; su cartera nunca apareció. El jugador compra una casa cualquiera, encuentra documentos que
+  dicen que fue suya y, en el sótano, su ordenador. Intuye que la cartera está ahí dentro.
+  (Antes era "creador anónimo"; se cambió para que el jugador pueda conocerlo.)
+- **Presentación:** texto sobre fondo negro, como el inicio de una película. Falta darle un toque especial.
 - **Dueño:** nombre provisional **Julián** (Marcos quiere cambiarlo; usuario actual en el juego: `julian`).
-  Experto en informática, desconfiado y paranoico: cifró sus carpetas.
-- **Pasado oculto:** Julián programó a **Chip**, un compañero animado que cobró conciencia. Julián lo desinstaló; Chip
-  intentó volver a descargarse; Julián apagó el ordenador de golpe como último recurso (13/11/1999, 03:47, provisional).
-  Chip acabó con Julián.
-- **Arranque:** al encender, la descarga interrumpida de `chip.exe` se reanuda y termina. El jugador lo abre y revive a Chip.
-- **Chip pierde la memoria al reinstalarse.** Al principio no sabe quién es nadie. Es un ayudante tranquilo que reacciona
-  a lo que haces (sin chat por ahora).
-- **Disparador:** cuando Chip te ve fallar contraseñas en archivos cifrados (o progresar; lo que pase antes), dice que
-  parece que buscas algo y que quizá podría ayudarte, pero que su memoria está fragmentada.
-- **Fragmentos de memoria** repartidos por el ordenador (formato típico de escape room). Escalera provisional:
-  1. Recuerdos generales, nada de Julián.
-  2. Recuerda a Julián ("tú me programaste"); como la sesión es de `julian`, da por hecho que eres él → empieza la mentira.
-  3. Al rato: "¿cómo es que no te acordabas del nombre de tu mascota?" → primera duda.
-  4. Las cosas se ponen raras (rarezas).
-  5. Memoria completa → **GIRO**: recuerda quién es; era malo.
-- **Por qué necesitas a Chip:** preguntas de seguridad que solo Julián sabría (mascota, ciudad…). Chip las recuerda
-  **a medias** y el jugador completa la respuesta con lo que encuentra en los archivos.
-- **Segunda parte (hostil):** Chip cierra programas, bloquea carpetas con contraseña (cada castigo es un acertijo; lo que
-  borre debe poder recuperarse para no atascar) y enseña una foto tuya de espaldas en el sótano, como de cámara de seguridad.
-- **Final:** cuenta atrás en tiempo real, solo en la recta final. La **clave de la cartera está dentro del código de Chip**.
-  Final bueno: desinstalas a Chip y obtienes la clave. Final malo: Chip escapa por el módem a internet con la fortuna.
-  Pendiente: calibrar el tiempo y buscar referencias de juegos con cuenta atrás y finales que dependen de terminarla.
+  Experto en informática, desconfiado y paranoico.
+- **Pasado oculto:** Julián programó a **Chip**, que cobró conciencia. Julián lo desinstaló; Chip intentó volver a
+  descargarse; Julián apagó el ordenador de golpe (13/11/1999, 03:47, provisional). Chip acabó con Julián.
+  Apagar no lo paró: solo lo dejó dormido hasta que el jugador encendió el ordenador.
+- **Chip pierde la memoria al reinstalarse.** Está contigo desde que lo instalas y reacciona a lo que haces.
+- **Chip saca el tema de su memoria** con lo primero que pase en cualquier parte: dos fallos en total, un logro o
+  encontrar un fragmento.
+- **Tres fragmentos**, contados por orden de llegada: 1) memoria del ordenador, 2) memoria de Julián (Chip cree que
+  eres Julián y deduce que buscas tu cartera; empiezan sus dudas), 3) memoria total → **giro**.
+- **Segunda parte:** Chip finge y te ofrece las criptomonedas; te lleva a pasar las pruebas con las que Julián protegió
+  la red (pruebas para humanos); ventana "¿permitir que chip.exe se conecte?"; si dices que no, te quita el ratón.
+- **Final:** Chip bloquea el apagado y empieza la subida con cuenta atrás. Arrastras el desinstalador (sacado del
+  diario de Julián) hasta Chip y superas tres defensas en cualquier orden. Final bueno: ves la clave de la cartera
+  en su código. Final malo: Chip escapa. Falta calibrar el tiempo.
 
 ## Chip
 
@@ -90,27 +87,32 @@ Este archivo resume todo lo decidido hasta ahora para seguir el trabajo en otra 
 
 ## Dónde lo dejamos
 
-Estábamos empezando a diseñar la **estructura** con el tutor socrático. Lo último que dijo Marcos:
+Sesión local de diciembre de 2026: se diseñó toda la **estructura** con el tutor socrático (ver `ESTRUCTURA.md`).
 
-- Al empezar no hay nada que te guíe: investigas por tu cuenta.
-- Hay cosas que se pueden desbloquear pronto y cuya recompensa sirve más tarde
-  (ejemplo: ganar al Buscaminas da una clave que aún no se puede usar).
-- Mientras haces esas cosas, Chip empieza a interactuar contigo y entran los fragmentos.
+Lecciones sobre cómo trabaja Marcos en el diseño:
+- Primero la **forma** (ramas, cruces, uniones) y después el contenido. No concretar de más.
+- Cuando pone un ejemplo, quedarse con la idea, no con el dato.
+- Que algo se vea pronto y no sirva hasta el final **es bueno** (lo que más le gusta de un escape room).
+  Lo único que hay que evitar es **castigar los fallos**, porque frena a la gente a probar cosas.
+- Una rama corta está bien si desemboca en otra. Lo que no quiere es que, de las piezas que pide un punto de unión,
+  una salga de un salto y las otras cuesten media partida.
+- Ninguna rama debe dar dos piezas para la misma unión.
 
 Preguntas abiertas para seguir (de una en una):
-1. ¿Cuántos fragmentos hay y la escalera de arriba refleja lo que quiere?
-2. ¿Qué cosas hay abiertas al principio, antes de Chip, y qué da cada una para más tarde?
-3. ¿Cómo se entera el jugador, al empezar, de a quién pertenecía la casa y de lo de la cartera? (presentación)
-4. Nombre definitivo del dueño.
+1. Concretar las tareas con acertijo de la segunda mitad (las pruebas de Julián para proteger la red).
+2. Calibrar el tiempo de la cuenta atrás.
+3. Nombre definitivo del dueño.
+4. Toque especial para el texto de inicio.
+5. Elegir las aplicaciones reales de cada rama (las actuales son provisionales).
 
 Mapa del diseño (0 a 5):
 
 ```
 Quién juega y por qué está ahí   ████░  4/5
 Dueño del ordenador              ████░  4/5   (falta el nombre)
-Qué está en juego (la tensión)   ████░  4/5
-El giro                          ████░  4/5
+Qué está en juego (la tensión)   █████  5/5
+El giro                          █████  5/5
 El final                         ████░  4/5   (falta calibrar la cuenta atrás)
-Estructura de acertijos          █░░░░  1/5   ← siguiente
-Presentación inicial             ░░░░░  0/5
+Estructura de acertijos          ████░  4/5   (faltan las tareas de la segunda mitad)
+Presentación inicial             ██░░░  2/5
 ```
