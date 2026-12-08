@@ -197,12 +197,22 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
 .cpt{position:absolute;font:bold 15px "Courier New",monospace;color:#39ff6a;text-shadow:0 0 4px #39ff6a;pointer-events:none;animation:cup 1.8s ease-out forwards;z-index:2}
 @keyframes cup{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-55px)}}
 .inst{padding:12px}
+/* ---------- escondite de minas ---------- */
+.hm{position:absolute;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.hm.inl{position:static;width:84px;height:56px}
+.hball{position:absolute;left:0;top:0;width:18px;height:18px;z-index:99999;pointer-events:none;transform-origin:50% 100%}
+#desk .ic,.tool{position:relative}
+.hsbox{justify-content:center}
+.hsled{width:auto;padding:5px 12px;font-size:28px}
+.hpop{animation:hpop .4s ease-out forwards;pointer-events:none}
+@keyframes hpop{to{transform:scale(1.9);opacity:0}}
 .inst .dlp{margin:10px 0 4px}
 @media (pointer:coarse){
  .tb{height:26px}.tbb{width:26px;height:21px}.grip{width:22px;height:22px}
  .dd button{padding:9px 24px}.mb>button{padding:6px 10px}
  .menu li{height:36px}.menu .menu li{height:32px}
  .sw{grid-template-columns:repeat(14,20px);grid-auto-rows:20px}
+ .hm{width:32px;height:32px}
 }
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#rot{display:grid}}
 </style></head><body>
@@ -434,6 +444,7 @@ function explorer(b,w,start){
   view.innerHTML=ks.length?ks.map(k=>`<button class="ic" data-k="${k}">${svg(n.c[k].k)}<span>${path.length?k:NAMES[k]}</span></button>`).join(''):'<div class="empty">Esta carpeta está vacía.</div>';
   stat.textContent=ks.length+(ks.length===1?' objeto':' objetos');
   bk.disabled=!hist.length;up.disabled=!path.length||bin;
+  view.dataset.hk=bin?'bin':!path.length?'pc':'';hmRefresh();
  }
  bindIcons(view,k=>{
   const v=node(path).c[k];
@@ -488,6 +499,7 @@ const FACE={
 };
 const NUMC=['','#0000ff','#008000','#ff0000','#000080','#800000','#008080','#000','#808080'];
 function mines(b,w){
+ if(HS.on){hsCounter(b,w);return}
  const R=9,C=9,M=10;let mine,st,over,won,started,flags,t,tm,fm=false,boom=-1;
  b.innerHTML=`<div class="ms"><div class="mshead sk"><div class="led lm"></div><button class="face rz" aria-label="Nueva partida"></button><div class="led lt"></div></div><div class="msgrid sk"></div><button class="btn fm">${svg('flag',16)}Modo bandera</button></div>`;
  const g=$('.msgrid',b),face=$('.face',b),lm=$('.lm',b),lt=$('.lt',b),fmb=$('.fm',b);
@@ -501,7 +513,7 @@ function mines(b,w){
   if(st[i]!==0)return;
   if(mine[i]){over=true;boom=i;clearInterval(tm);setFace('dead');if(typeof chipEvent==='function')chipEvent('boom');return}
   const s=[i];while(s.length){const j=s.pop();if(st[j]!==0)continue;st[j]=1;if(!cnt(j))nb(j).forEach(k=>{if(st[k]===0&&!mine[k])s.push(k)})}
-  if(st.filter(x=>x===1).length===R*C-M){over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}})}
+  if(st.filter(x=>x===1).length===R*C-M){over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(!HS.done)w.winHide=true}
  }
  function draw(){
   lm.textContent=pad(M-flags);lt.textContent=pad(t);
@@ -523,11 +535,13 @@ function mines(b,w){
   const c=e.target.closest('.cell');if(!c||over)return;const i=+c.dataset.i;
   if(fm)flag(i);
   else{if(st[i]!==0)return;if(!started){started=true;plant(i);tm=setInterval(()=>{t++;lt.textContent=pad(t)},1000)}reveal(i)}
-  draw();
+  draw();afterWin();
  });
  g.addEventListener('contextmenu',e=>{e.preventDefault();const c=e.target.closest('.cell');if(!c||over)return;flag(+c.dataset.i);draw()});
  face.onclick=reset;
  fmb.onclick=()=>{fm=!fm;fmb.classList.toggle('on',fm)};
+ function afterWin(){if(!w.winHide)return;w.winHide=false;const idx=mine.map((m,k)=>m?k:-1).filter(k=>k>=0);setTimeout(()=>{if(wins.includes(w)&&!HS.on)hideMines(w,g,idx)},650)}
+ if(/[?&]prueba\b/.test(location.search))w.cheat=()=>{if(over)return;if(!started){started=true;plant(40)}for(let k=0;k<R*C;k++)if(!mine[k])st[k]=1;over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(!HS.done)w.winHide=true;draw();afterWin()};
  w.reset=reset;w.onclose=()=>clearInterval(tm);
  reset();
 }
@@ -537,7 +551,7 @@ const COLS=['#000000','#808080','#800000','#808000','#008000','#008080','#000080
 const TOOLS=[['pen','Lápiz'],['brush','Pincel'],['era','Goma'],['fill','Relleno'],['line','Línea'],['rect','Rectángulo']];
 function paint(b,w){
  b.innerHTML=`<div class="pt"><div class="tools">${TOOLS.map(([k,n])=>`<button class="tool rz${k==='pen'?' on':''}" data-t="${k}" aria-label="${n}" title="${n}">${svg('t_'+k,20)}</button>`).join('')}</div><div class="parea sk"><canvas></canvas></div></div><div class="pal"><div class="cur sk"><i class="c2"></i><i class="c1"></i></div><div class="sw">${COLS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Color ${c}"></button>`).join('')}</div></div>`;
- let tool='pen',c1='#000000',c2='#ffffff';
+ let tool='pen',c1='#000000',c2='#ffffff';hmRefresh();
  const cv=$('canvas',b),x=cv.getContext('2d',{willReadFrequently:true}),area=$('.parea',b);
  const sw1=$('.c1',b),sw2=$('.c2',b);
  const showC=()=>{sw1.style.background=c1;sw2.style.background=c2};showC();
@@ -941,6 +955,78 @@ function chipLoop(t){
  cface.style.transform=`translate(${sh[0]}px,${sh[1]+St.bob}px)`;
  cst.style.transform=St.wobble?`translate(${(Math.random()-.5)*St.wobble}px,0)`:'';
 }
+
+/* ---------- escondite de minas (rama del Buscaminas) ---------- */
+const HS={on:false,done:false,found:0,pos:{}};const HSN=10;
+const rectL=el=>{const r=el.getBoundingClientRect();return{x:r.left/S,y:r.top/S,w:r.width/S,h:r.height/S}};
+const ctr=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+const deskIc=k=>desk.querySelector(`.ic[data-k="${k}"]`);
+// los diez escondites, en el orden de la lista de Marcos
+const SPOTS=[
+ {id:'chip',abs(){const c=chipOn?ctr(rectL(cst)):{x:W-14-75,y:H-44-73};return{x:c.x,y:c.y,z:99984}}},
+ {id:'bin',host:1,via:()=>deskIc('bin').querySelector('svg')},
+ {id:'bar',abs(){return{x:W*.46,y:H-33,z:99989,bottom:21}}},
+ {id:'icon',host:1,stay:1,via:()=>deskIc('mines').querySelector('svg')},
+ {id:'d1',abs(){return{x:W*.54,y:(H-30)*.42,z:5,pct:[.54,.42]}}},
+ {id:'d2',abs(){return{x:W*.82,y:(H-30)*.17,z:5,pct:[.82,.17]}}},
+ {id:'pc',host:1,via:()=>deskIc('pc').querySelector('svg')},
+ {id:'win',abs(w){const c=ctr(rectL(w.el));return{x:c.x,y:c.y,z:5}}},
+ {id:'paint',host:1,via:()=>deskIc('paint').querySelector('svg')},
+ {id:'start',host:1,via:()=>startB.querySelector('svg')}
+];
+function hmMake(id,cls){const m=document.createElement('span');m.className='hm'+(cls?' '+cls:'');m.dataset.s=id;m.setAttribute('role','button');m.setAttribute('aria-label','Mina');m.innerHTML=svg('mineb',18);
+ m.addEventListener('pointerdown',e=>e.stopPropagation());
+ m.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();hmFound(id,m)});return m}
+const hmLive=id=>HS.on&&HS.pos[id]&&!HS.pos[id].found;
+function hmRefresh(){
+ if(!HS.on)return;
+ const put=(id,host,cls,style)=>{if(!host||!hmLive(id)||!HS.pos[id].landed||host.querySelector(`.hm[data-s="${id}"]`))return;const m=hmMake(id,cls);if(style)m.style.cssText=style;host.appendChild(m)};
+ document.querySelectorAll('.xview[data-hk="bin"]').forEach(v=>{if(v.querySelector('.empty'))v.innerHTML='';put('bin',v,'inl')});
+ document.querySelectorAll('.xview[data-hk="pc"]').forEach(v=>put('pc',v,'inl'));
+ document.querySelectorAll('.tool[data-t="fill"]').forEach(t=>put('paint',t,'','inset:0;width:auto;height:auto'));
+ put('start',$('.banner',smenu),'','left:0;bottom:22px;width:21px');
+ put('icon',deskIc('mines'),'','top:6px;left:calc(50% - 12px)');
+}
+function hmPlaceAbs(id,p){if(!hmLive(id))return;const m=hmMake(id);m.style.zIndex=p.z;
+ if(p.pct){m.style.left=`calc(${p.pct[0]*100}% - 12px)`;m.style.top=`calc(${p.pct[1]*100}% - 12px - ${p.pct[1]*30}px)`}
+ else{m.style.left=(p.x-12)+'px';if(p.bottom!=null)m.style.bottom=p.bottom+'px';else m.style.top=(p.y-12)+'px'}
+ scr.appendChild(m)}
+function hsCounter(b,w){b.innerHTML='<div class="ms"><div class="mshead sk hsbox"><div class="led hsled" aria-live="polite"></div></div></div>';w.reset=()=>{};hmCount();
+ requestAnimationFrame(()=>{w.el.style.height='auto';w.h=w.el.offsetHeight;place(w)})}
+function hmCount(){document.querySelectorAll('.hsled').forEach(e=>e.textContent=HS.found+'/'+HSN)}
+function hideMines(w,g,idx){
+ HS.on=true;HS.found=0;HS.pos={};
+ const starts=idx.map(i=>ctr(rectL(g.children[i])));
+ const b=w.el.querySelector('.wb');hsCounter(b,w);w.el.style.height='auto';w.h=w.el.offsetHeight;place(w);
+ if(chipOn){chipPlay('surprised');setTimeout(()=>chipOn&&chipSay('¡Eh! ¿Adónde vais?'),900)}
+ SPOTS.forEach((sp,k)=>{
+  const p=sp.abs?sp.abs(w):null;HS.pos[sp.id]={found:false,landed:false};
+  const tgt=p?{x:p.x,y:p.y}:ctr(rectL(sp.via()));
+  bounce(starts[k]||starts[0],tgt,k*110,sp.host&&!sp.stay,()=>{HS.pos[sp.id].landed=true;if(p)hmPlaceAbs(sp.id,p);hmRefresh()});
+ });
+}
+function bounce(a,b,delay,shrink,done){
+ const el=document.createElement('span');el.className='hball';el.innerHTML=svg('mineb',18);el.style.transform=`translate(${a.x-9}px,${a.y-9}px)`;scr.appendChild(el);
+ const dist=Math.hypot(b.x-a.x,b.y-a.y),H0=Math.min(150,45+dist*.3),wts=[1,.55,.3],tot=wts.reduce((p,c)=>p+c),fr=[];let acc=0;
+ wts.forEach((wt,h)=>{const t0=acc/tot,t1=(acc+wt)/tot,hh=H0*wt*wt;
+  for(let k=h?1:0;k<=12;k++){const u=k/12,t=t0+(t1-t0)*u,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t-hh*4*u*(1-u),land=k===0||k===12;
+   fr.push({offset:Math.min(1,t),transform:`translate(${x-9}px,${y-9}px) scale(${land?1.3:1},${land?.7:1})`})}
+  acc+=wt});
+ fr[fr.length-1].transform=`translate(${b.x-9}px,${b.y-9}px) scale(1,1)`;
+ const an=el.animate(fr,{duration:Math.min(1800,900+dist*1.1),delay,easing:'linear',fill:'forwards'});
+ an.onfinish=()=>{if(!shrink){el.remove();done();return}
+  const z=el.animate([{transform:`translate(${b.x-9}px,${b.y-9}px) scale(1)`},{transform:`translate(${b.x-9}px,${b.y-9}px) scale(0)`}],{duration:180,fill:'forwards'});z.onfinish=()=>{el.remove();done()}};
+}
+function hmFound(id,m){
+ if(!hmLive(id))return;HS.pos[id].found=true;HS.found++;snd('note');
+ document.querySelectorAll(`.hm[data-s="${id}"]`).forEach(x=>{if(x===m){x.classList.add('hpop');setTimeout(()=>x.remove(),400)}else x.remove()});
+ hmCount();
+ if(HS.found>=HSN){HS.done=true;setTimeout(()=>{HS.on=false;
+  if(chipOn){chipPlay('surprised');setTimeout(()=>chipOn&&chipSay('¿Qué es eso? Déjame verlo...\n¡Es parte de mi memoria!'),900)}
+  msg('Buscaminas','Has encontrado un fragmento de memoria.','info');
+ },500)}
+}
+if(/[?&]prueba\b/.test(location.search))window.__prueba={wins,HS,openApp};
 
 addEventListener('resize',fit);
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
