@@ -875,7 +875,7 @@ const CA={
 function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush()}
 function chipShow(){
  if(chipOn)return;chipOn=chipInstalled=true;chipEl.classList.add('on');chipEl.style.left='';chipEl.style.top='';chipEl.style.right='';chipEl.style.bottom='';
- chipPlay('appear');setTimeout(()=>chipSay('¡Hola, '+OWNER+'! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?'),1800);
+ chipPlay('appear');setTimeout(()=>chipSay('¡Hola! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?'),1800);
  cNextIdle=performance.now()+9000;if(!cRaf)cRaf=requestAnimationFrame(chipLoop);
 }
 function chipHide(){chipOn=false;chipEl.classList.remove('on');cHush();cancelAnimationFrame(cRaf);cRaf=0}

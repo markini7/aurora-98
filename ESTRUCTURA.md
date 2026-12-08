@@ -1,6 +1,6 @@
 # Aurora 98: estructura del escape room
 
-Esquema decidido con Marcos (diciembre de 2026). Los nombres de las aplicaciones (reloj, Buscaminas, correos...)
+Esquema decidido con Marcos (diciembre de 2026). Los nombres de las aplicaciones (Dibujo, Buscaminas, correos...)
 son **provisionales**: lo que vale es la forma, qué rama lleva a qué y dónde se juntan. Si cambian las aplicaciones,
 las defensas finales cambian con ellas, porque cada una es una versión retorcida de una rama de la primera mitad.
 
@@ -20,11 +20,12 @@ mirando y reaccionando, pero todavía no habla de su memoria.
 
 1. **Carpeta cifrada.** Visible desde el primer minuto, no se abre hasta el final de la primera mitad. Es buscado:
    algo que ves pronto y solo sirve tarde. Dentro está el diario de Julián.
-2. **Correos** (rama de información). Dan contexto y un dato que necesita el reloj.
-3. **Reloj parado.** Con el dato de los correos sacas la hora del apagón → **fragmento**.
+2. **Correos** (rama de información). Dan contexto y un dato que necesita el Dibujo.
+3. **Dibujo.** Con el dato de los correos resuelves la prueba del Dibujo → **fragmento**. (Sustituye al reloj parado
+   de la primera versión; la prueba concreta está por diseñar.)
 4. **Buscaminas.** Ganar la partida → **fragmento**. Solo da eso (se descartó que diera también una clave).
 
-El reloj y el Buscaminas se hacen en cualquier orden. No se bloquea nada entre ellos.
+El Dibujo y el Buscaminas se hacen en cualquier orden. No se bloquea nada entre ellos.
 
 ### Chip saca el tema de su memoria
 
@@ -70,7 +71,7 @@ Pide **la pieza** y **la respuesta a la pregunta secreta**. Dentro, el diario de
    para irse (la partida se guarda); no hay forma de ganar tiempo dentro del juego.
 6. **Defensas.** Arrastras el desinstalador hasta Chip (Chip se puede arrastrar desde el principio). Aparecen tres
    defensas a la vez, en cualquier orden, cada una una versión retorcida de lo que ya conoces. Ejemplos:
-   un Buscaminas con caras rojas de Chip como minas; el reloj, que Chip mueve solo y hay que dejar quieto;
+   un Buscaminas con caras rojas de Chip como minas; una versión retorcida del Dibujo (por concretar cuando esté diseñada su rama);
    una pregunta secreta que ahora pone Chip.
 7. **Final.** Si caen las tres a tiempo, el desinstalador se pone en marcha, el código de Chip queda a la vista y
    dentro está la clave de la cartera. Si se acaba el tiempo, la subida termina y Chip escapa.
@@ -83,7 +84,7 @@ Se descartó la "red de ordenadores": salía de la nada (de quién son, por qué
 Inicio (contraseña, instalar Chip)
  ├─ Carpeta cifrada ··························································┐ (se abre al final)
  ├─ Correos ··→ (dato) ─┐                                                       │
- ├─ Reloj parado ───────┴→ Hora del apagón → FRAGMENTO ─┐                       │
+ ├─ Dibujo ─────────────┴→ Dibujo resuelto → FRAGMENTO ─┐                       │
  └─ Buscaminas → Partida ganada → FRAGMENTO ────────────┤                       │
                                                          ▼                       │
    Chip saca su memoria (2 fallos, un logro o un fragmento) → MEMORIA DE CHIP    │

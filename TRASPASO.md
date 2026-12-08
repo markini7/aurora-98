@@ -74,7 +74,7 @@ Resumen de la historia:
   «Se comprueba al encender y se pierde al olvidar. (7)», con botón "Pista..." y también en el mensaje de error.
 - Chip en forma normal: `chip.exe` en el escritorio y en `C:\Mis descargas`; se instala, aparece, sigue el puntero, mira
   las ventanas y lo que escribes, se ríe si pierdes al Buscaminas, animaciones en reposo, se puede arrastrar.
-  **Pendiente:** su saludo dice "¡Hola, julian!" y debe cambiar a uno sin nombre (no sabe quién es Julián hasta el fragmento 2).
+  Su saludo es "¡Hola! Soy Chip, tu compañero." (sin nombre: no sabe quién es Julián hasta el segundo fragmento).
 - `?saltar` al final de la dirección se salta el arranque. Apagar o reiniciar vuelve al botón de encendido.
 - Valores provisionales al principio del bloque de arranque del código: `OWNER`, `STOP_DATE`, `STOP_TIME`, `PASS_HASH`, `PASS_HINT`.
 - El escritorio y sus archivos siguen siendo los de la demo (Mis documentos, ideas.txt, etc.).
@@ -106,7 +106,7 @@ Diseño de pruebas, empezando por el principio del juego:
   queda con un contador 0/10; al llegar a 10, fragmento (el aviso del fragmento es provisional).
   Para probar: `?saltar&prueba` en la dirección expone `window.__prueba` (permite simular la victoria con `cheat()`).
 - **Siguiente: la rama del Dibujo** (sustituye al reloj): recibe un dato de la rama de información y da un fragmento.
-- Pendiente técnico: la partida aún no se guarda; el saludo de Chip sigue diciendo "¡Hola, julian!".
+- Pendiente técnico: la partida aún no se guarda.
 
 Preguntas abiertas para seguir (de una en una):
 1. Concretar las tareas con acertijo de la segunda mitad (las pruebas de Julián para proteger la red).
