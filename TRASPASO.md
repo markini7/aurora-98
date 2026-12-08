@@ -122,8 +122,11 @@ Diseño de pruebas, empezando por el principio del juego:
   La bolita cae con física natural. Sin frases que expliquen nada: se tiene que intuir. Perder no castiga, se reintenta.
   Marcos dibuja los niveles con `editor.html` (https://markini7.github.io/aurora-98/editor.html): lienzo de 480 × 300,
   azul = rampa/sólido, rojo = pinchos, amarillo = bolita (su tamaño sale de lo pintado), verde = meta, blanco = vacío.
-  Guarda un PNG; en el juego todo se ve en negro. Falta: que Marcos haga los niveles y programar el juego de la bolita
-  (y entonces quitar el monigote del Dibujo).
+  Guarda un PNG; en el juego todo se ve en negro.
+  **Hecho:** el monigote se quitó; en el Dibujo, Archivo > Abrir... > `bolita.bmp` (nombre provisional) abre el juego.
+  Los niveles están en `niveles/nivel1.png`, `nivel2.png`...; para meterlos en el juego: `python niveles/meter.py`.
+  La tinta es la misma para todos los niveles (`BINK`, ahora 400, provisional). Los pinchos matan si la bolita pasa
+  a menos de su radio, aunque haya tinta entre medias. Al pasar el último nivel, fragmento.
 - Pendiente técnico: la partida aún no se guarda.
 
 Preguntas abiertas para seguir (de una en una):
