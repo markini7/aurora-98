@@ -20,10 +20,9 @@ mirando y reaccionando, pero todavía no habla de su memoria.
 
 1. **Carpeta cifrada.** Visible desde el primer minuto, no se abre hasta el final de la primera mitad. Es buscado:
    algo que ves pronto y solo sirve tarde. Dentro está el diario de Julián.
-2. **Correos** (rama de información). Dan contexto y un dato que necesita el Dibujo.
-3. **Dibujo.** Con el dato de los correos resuelves la prueba del Dibujo → **fragmento**. (Sustituye al reloj parado
-   de la primera versión; la prueba concreta está por diseñar.)
-4. **Buscaminas.** Ganar la partida → **fragmento**. Solo da eso (se descartó que diera también una clave).
+2. **Correos** (rama de información, nombre provisional). Dan contexto y un patrón de banderas que necesita el Buscaminas.
+3. **Dibujo.** Abrir `monigote.bmp` y pasar cinco niveles protegiendo al monigote de las gomas → **fragmento**. Va por su cuenta.
+4. **Buscaminas.** Con el patrón de los correos, partida especial; al ganarla las minas escapan y hay que encontrarlas → **fragmento**.
 
 El Dibujo y el Buscaminas se hacen en cualquier orden. No se bloquea nada entre ellos.
 
@@ -83,9 +82,9 @@ Se descartó la "red de ordenadores": salía de la nada (de quién son, por qué
 ```
 Inicio (contraseña, instalar Chip)
  ├─ Carpeta cifrada ··························································┐ (se abre al final)
- ├─ Correos ··→ (dato) ─┐                                                       │
- ├─ Dibujo ─────────────┴→ Dibujo resuelto → FRAGMENTO ─┐                       │
- └─ Buscaminas → Partida ganada → FRAGMENTO ────────────┤                       │
+ ├─ Correos ··→ (patrón de banderas) ─┐                                         │
+ ├─ Buscaminas ───────────────────────┴→ Partida especial → Minas → FRAGMENTO ─┐ │
+ └─ Dibujo → monigote.bmp → 5 niveles → FRAGMENTO ────────────────────────────┤ │
                                                          ▼                       │
    Chip saca su memoria (2 fallos, un logro o un fragmento) → MEMORIA DE CHIP    │
                                                          │                       │
