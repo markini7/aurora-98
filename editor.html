@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Editor de niveles - Aurora 98</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#008080;font:12px Tahoma,Verdana,sans-serif;color:#000;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.win{position:absolute;inset:6px;background:#c0c0c0;display:flex;flex-direction:column;padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff}
+.tb{height:20px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;display:flex;align-items:center;padding:0 6px;flex:none}
+.bar{display:flex;align-items:center;gap:4px;padding:4px 2px;flex:none;flex-wrap:wrap}
+.btn{font:inherit;background:#c0c0c0;border:0;padding:4px 10px;min-height:24px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;cursor:pointer}
+.btn:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
+.btn:disabled{color:#808080;text-shadow:1px 1px #fff}
+.sep{width:2px;align-self:stretch;margin:0 4px;box-shadow:inset 1px 0 #808080,inset -1px 0 #fff}
+.main{flex:1;display:flex;gap:4px;min-height:0}
+.tools{display:grid;grid-template-columns:repeat(2,30px);gap:2px;align-content:start;padding:2px}
+.tool{width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;background:#c0c0c0;cursor:pointer;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.tool.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:repeating-conic-gradient(#fff 0 25%,#c0c0c0 0 50%) 0 0/2px 2px}
+.sizes{grid-column:span 2;display:flex;flex-direction:column;gap:2px;margin-top:4px;padding:3px;background:#c0c0c0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+.sz{height:16px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.sz i{display:block;background:#000}
+.sz.on{background:#000080}.sz.on i{background:#fff}
+.area{flex:1;min-width:0;min-height:0;position:relative;background:#808080;overflow:hidden;box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff}
+canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;background:#fff;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair}
+.pal{display:flex;gap:6px;align-items:center;padding:4px 2px 0;flex:none;flex-wrap:wrap}
+.col{display:flex;align-items:center;gap:5px;border:0;background:#c0c0c0;padding:3px 8px 3px 3px;cursor:pointer;font:inherit;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.col b{width:18px;height:18px;display:block;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,0 0 0 1px #000}
+.col.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:#dfdfdf}
+input[type=text]{font:inherit;width:90px;padding:3px;border:0;background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+.st{margin-left:auto;color:#000;padding:0 4px}
+@media (pointer:coarse){.tool{width:36px;height:36px}.tools{grid-template-columns:repeat(2,36px)}.btn{min-height:30px}.col{padding:5px 10px 5px 5px}}
+</style></head>
+<body>
+<div class="win">
+ <div class="tb">Editor de niveles - Aurora 98</div>
+ <div class="bar">
+  <button class="btn" id="bnew">Nuevo</button>
+  <button class="btn" id="bopen">Abrir...</button>
+  <label>Nombre: <input type="text" id="name" value="nivel1" spellcheck="false"></label>
+  <button class="btn" id="bsave">Guardar</button>
+  <span class="sep"></span>
+  <button class="btn" id="bundo" disabled>Deshacer</button>
+  <span class="st" id="st"></span>
+  <input type="file" id="file" accept="image/png" hidden>
+ </div>
+ <div class="main">
+  <div class="tools">
+   <button class="tool on" data-t="brush" title="Pincel" aria-label="Pincel"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M27 3L15 17" stroke="#804000" stroke-width="4"/><path d="M14 16c-6 0-7 6-10 10 6 0 12-2 12-8z" fill="#2050e0" stroke="#000"/></svg></button>
+   <button class="tool" data-t="line" title="Línea" aria-label="Línea"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M5 27L27 5" stroke="#000" stroke-width="2"/></svg></button>
+   <button class="tool" data-t="rect" title="Rectángulo relleno" aria-label="Rectángulo relleno"><svg width="22" height="22" viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="14" fill="#808080" stroke="#000"/></svg></button>
+   <button class="tool" data-t="fill" title="Relleno" aria-label="Relleno"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M6 14l9-9 11 11-9 9z" fill="#fff" stroke="#000"/><path d="M26 16c2 3 3 6 1 7s-3-3-1-7z" fill="#2050e0" stroke="#000"/></svg></button>
+   <div class="sizes" aria-label="Grosor">
+    <button class="sz" data-s="2" aria-label="Fino"><i style="width:2px;height:2px"></i></button>
+    <button class="sz on" data-s="4" aria-label="Medio"><i style="width:4px;height:4px"></i></button>
+    <button class="sz" data-s="8" aria-label="Grueso"><i style="width:8px;height:8px"></i></button>
+    <button class="sz" data-s="14" aria-label="Muy grueso"><i style="width:12px;height:12px"></i></button>
+   </div>
+  </div>
+  <div class="area" id="area"><canvas id="cv" width="480" height="300"></canvas></div>
+ </div>
+ <div class="pal" id="pal"></div>
+</div>
+<script>
+(()=>{
+const NW=480,NH=300;
+const COLS=[['#0000ff','Rampa'],['#ff0000','Pinchos'],['#ffff00','Bolita'],['#00ff00','Meta'],['#ffffff','Vacío (borrar)']];
+const cv=document.getElementById('cv'),x=cv.getContext('2d',{willReadFrequently:true}),area=document.getElementById('area');
+const pal=document.getElementById('pal'),st=document.getElementById('st'),bundo=document.getElementById('bundo'),nameI=document.getElementById('name');
+let tool='brush',col=COLS[0][0],size=4,hist=[];
+pal.innerHTML=COLS.map(([c,n],i)=>`<button class="col${i?'':' on'}" data-c="${c}"><b style="background:${c}"></b>${n}</button>`).join('');
+function blank(){x.fillStyle='#fff';x.fillRect(0,0,NW,NH)}
+blank();
+function fit(){const aw=area.clientWidth-6,ah=area.clientHeight-6,s=Math.max(.2,Math.min(aw/NW,ah/NH));cv.style.width=(NW*s|0)+'px';cv.style.height=(NH*s|0)+'px'}
+new ResizeObserver(fit).observe(area);fit();
+function push(){hist.push(x.getImageData(0,0,NW,NH));if(hist.length>40)hist.shift();bundo.disabled=false}
+function undo(){if(!hist.length)return;x.putImageData(hist.pop(),0,0);bundo.disabled=!hist.length}
+const dot=(px,py,s,c)=>{x.fillStyle=c;x.fillRect(px-(s>>1),py-(s>>1),s,s)};
+const line=(x0,y0,x1,y1,s,c)=>{let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx+dy;for(let n=0;n<5000;n++){dot(x0,y0,s,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
+const pos=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)*NW/r.width),Math.floor((e.clientY-r.top)*NH/r.height)]};
+const u32=h=>{const n=parseInt(h.slice(1),16);return((255<<24)|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0};
+function fill(px,py,c){
+ if(px<0||py<0||px>=NW||py>=NH)return;
+ const im=x.getImageData(0,0,NW,NH),d=new Uint32Array(im.data.buffer),t=d[py*NW+px],nc=u32(c);if(t===nc)return;
+ const s=[px,py];
+ while(s.length){const y=s.pop();let X=s.pop(),i=y*NW+X;while(X>=0&&d[i]===t){X--;i--}X++;i++;let up=false,dn=false;
+  while(X<NW&&d[i]===t){d[i]=nc;
+   if(y>0){if(d[i-NW]===t){if(!up){s.push(X,y-1);up=true}}else up=false}
+   if(y<NH-1){if(d[i+NW]===t){if(!dn){s.push(X,y+1);dn=true}}else dn=false}X++;i++}}
+ x.putImageData(im,0,0);
+}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+ e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ const c=e.button===2?'#ffffff':col;let [px,py]=pos(e);push();
+ if(tool==='fill'){fill(px,py,c);return}
+ const snap=tool==='brush'?null:x.getImageData(0,0,NW,NH),sx=px,sy=py;
+ if(tool==='brush')dot(px,py,size,c);
+ const mv=ev=>{const [nx,ny]=pos(ev);
+  if(tool==='brush'){line(px,py,nx,ny,size,c);px=nx;py=ny}
+  else{x.putImageData(snap,0,0);if(tool==='line')line(sx,sy,nx,ny,size,c);else{x.fillStyle=c;x.fillRect(Math.min(sx,nx),Math.min(sy,ny),Math.abs(nx-sx)+1,Math.abs(ny-sy)+1)}}};
+ const up=()=>{cv.removeEventListener('pointermove',mv);cv.removeEventListener('pointerup',up);cv.removeEventListener('pointercancel',up)};
+ cv.addEventListener('pointermove',mv);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+});
+document.querySelector('.tools').addEventListener('click',e=>{
+ const t=e.target.closest('.tool');if(t){tool=t.dataset.t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b===t))}
+ const z=e.target.closest('.sz');if(z){size=+z.dataset.s;document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',b===z))}
+});
+pal.addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)return;col=b.dataset.c;pal.querySelectorAll('.col').forEach(o=>o.classList.toggle('on',o===b))});
+bundo.onclick=undo;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+document.getElementById('bnew').onclick=()=>{push();blank();say('Lienzo en blanco.')};
+function say(t){st.textContent=t;clearTimeout(say.h);say.h=setTimeout(()=>st.textContent='',2500)}
+// solo los cinco colores del código: cualquier otro se lleva al más cercano
+function clean(){
+ const im=x.getImageData(0,0,NW,NH),d=im.data,P=COLS.map(([c])=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]);
+ for(let i=0;i<d.length;i+=4){let b=0,bd=1e9;for(let k=0;k<P.length;k++){const q=P[k],dd=(d[i]-q[0])**2+(d[i+1]-q[1])**2+(d[i+2]-q[2])**2;if(dd<bd){bd=dd;b=k}}d[i]=P[b][0];d[i+1]=P[b][1];d[i+2]=P[b][2];d[i+3]=255}
+ x.putImageData(im,0,0);
+}
+document.getElementById('bsave').onclick=()=>{
+ const n=(nameI.value.trim()||'nivel').replace(/[^\w\-]+/g,'_');
+ cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say('Guardado como '+n+'.png')},'image/png');
+};
+const file=document.getElementById('file');
+document.getElementById('bopen').onclick=()=>file.click();
+file.onchange=()=>{const f=file.files[0];if(!f)return;const img=new Image();img.onload=()=>{push();blank();x.imageSmoothingEnabled=false;x.drawImage(img,0,0,NW,NH);clean();URL.revokeObjectURL(img.src);nameI.value=f.name.replace(/\.png$/i,'');say('Abierto '+f.name)};img.src=URL.createObjectURL(f);file.value=''};
+})();
+</script>
+</body></html>

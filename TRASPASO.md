@@ -116,6 +116,14 @@ Diseño de pruebas, empezando por el principio del juego:
   repisa en el aire, gomas por abajo y por arriba; 4) entre dos columnas, y las gomas ya borran la tinta (hace falta doble
   capa); 5) zona rayada donde no se puede pintar, gomas por tres lados y borran tinta. Al pasar el 5, fragmento.
   El monigote es provisional: Marcos hará su propio dibujo en Paint para sustituirlo.
+- **El monigote se descarta** (las gomas iban directas y raras, y lo dibujado no se movía: una cúpula lo resolvía todo).
+  Se sustituye por **llevar la bolita a la meta**: al abrir el archivo empieza el nivel 1; cada nivel ya trae rampas,
+  pinchos y huecos al vacío; con tinta limitada pintas **antes** de soltar la bolita, y lo pintado **se queda fijo**.
+  La bolita cae con física natural. Sin frases que expliquen nada: se tiene que intuir. Perder no castiga, se reintenta.
+  Marcos dibuja los niveles con `editor.html` (https://markini7.github.io/aurora-98/editor.html): lienzo de 480 × 300,
+  azul = rampa/sólido, rojo = pinchos, amarillo = bolita (su tamaño sale de lo pintado), verde = meta, blanco = vacío.
+  Guarda un PNG; en el juego todo se ve en negro. Falta: que Marcos haga los niveles y programar el juego de la bolita
+  (y entonces quitar el monigote del Dibujo).
 - Pendiente técnico: la partida aún no se guarda.
 
 Preguntas abiertas para seguir (de una en una):
