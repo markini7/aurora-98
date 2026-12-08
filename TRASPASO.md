@@ -98,6 +98,16 @@ Lecciones sobre cómo trabaja Marcos en el diseño:
   una salga de un salto y las otras cuesten media partida.
 - Ninguna rama debe dar dos piezas para la misma unión.
 
+Diseño de pruebas, empezando por el principio del juego:
+- **Rama del Buscaminas: diseñada y hecha.** Ganas una partida normal (10 minas); las minas escapan dando saltos como
+  pelotas de goma y se esconden en: detrás de Chip, la papelera, medio tapada por la barra de tareas, el centro del reloj
+  de agujas de Fecha y hora, dos sitios del escritorio, Mi PC, detrás de la ventana del Buscaminas, el bote de pintura
+  del Dibujo y el texto vertical del menú Inicio. Los escondites dependen de dónde esté cada cosa al ganar. La ventana
+  queda con un contador 0/10; al llegar a 10, fragmento (el aviso del fragmento es provisional).
+  Para probar: `?saltar&prueba` en la dirección expone `window.__prueba` (permite simular la victoria con `cheat()`).
+- **Siguiente: la rama del Dibujo** (sustituye al reloj): recibe un dato de la rama de información y da un fragmento.
+- Pendiente técnico: la partida aún no se guarda; el saludo de Chip sigue diciendo "¡Hola, julian!".
+
 Preguntas abiertas para seguir (de una en una):
 1. Concretar las tareas con acertijo de la segunda mitad (las pruebas de Julián para proteger la red).
 2. Calibrar el tiempo de la cuenta atrás.
