@@ -1072,7 +1072,7 @@ function chipInstall(){
 }
 function chipEvent(type,w){
  if(!chipOn)return;
- if(type==='open'&&w.el&&w.app==='paint'&&(CM.paints===0||Math.random()<.45)){setTimeout(()=>{if(cmPaintShow(w))CM.paints++},650);return}
+ // (desactivado hasta tener formas en 3D aprobadas) if(type==='open'&&w.el&&w.app==='paint'...)cmPaintShow(w)
  if(type==='open'&&w.el){cLook=w.el;chipPlay('lookAt');
   const t={notepad:'Parece que vas a escribir algo.',mines:'¡Buscaminas! Ten cuidado dónde pinchas.',calc:'¿Hacemos cuentas?',paint:'¡Me encanta dibujar!'}[w.app];
   if(t&&Math.random()<.5)setTimeout(()=>{if(chipOn&&(!cAct||cAct.name==='lookAt'))chipSay(t)},900)}
