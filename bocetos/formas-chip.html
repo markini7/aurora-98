@@ -22,7 +22,7 @@
  .big{font-size:14px;line-height:14px}
  .halo .big,.halo .small{text-shadow:1px 0 #031203,-1px 0 #031203,0 1px #031203,0 -1px #031203,0 0 5px #39ff6a}
  .nohalo .big,.nohalo .small{text-shadow:0 0 3px #39ff6a}
- .stk{position:relative}.stk canvas{position:absolute;left:0;top:0;pointer-events:none;filter:blur(.6px)}.stk pre{position:relative}
+ .stk{position:relative}.stk canvas{position:absolute;left:0;top:0;pointer-events:none}.stk pre{position:relative}
  .tag{font-size:11px;opacity:.75;text-align:center}
 </style>
 </head>
@@ -77,19 +77,19 @@ function render(o,R,C,t,face){
  // ojos: puntos de la superficie proyectados en pantalla
  const eyes=[];
  if(face&&o.eyes)for(const e of o.eyes(t)){const w=rot(e.p,P.yaw,P.pitch,P.roll),n=rot(e.n,P.yaw,P.pitch,P.roll);if(n[2]>.22)eyes.push({x:w[0],y:w[1],f:n[2],rx:e.rx,ry:e.ry})}
- let out='';const MS=2,mask=new Uint8Array(R*MS*C*MS);
- for(let j=0;j<R*MS;j++)for(let i=0;i<C*MS;i++){const x=((i+.5)/MS-C/2)*cw,y=(R/2-(j+.5)/MS)*ch;if(march(sdW,x,y,'s',.1)||(o.glass&&march(sdW,x,y,'g',.1)))mask[j*C*MS+i]=1}
+ let out='';const mask=new Float32Array(R*C);
  for(let j=0;j<R;j++){
   for(let i=0;i<C;i++){
    const x=(i+.5-C/2)*cw,y=(R/2-j-.5)*ch;
    const hit=march(sdW,x,y,'s'),gl=o.glass?march(sdW,x,y,'g'):null;
+   mask[j*C+i]=Math.min(hit.z!=null?-.06:hit.dmin,gl?(gl.z!=null?-.06:gl.dmin):9);
    let c=' ';
-   if(hit){
+   if(hit.z!=null){
     const n=normal(sdW,x,y,hit.z,'s'),br=.62+.38*Math.max(0,n[0]*LT[0]+n[1]*LT[1]+n[2]*LT[2]);
     c=RAMP[Math.max(1,Math.round(br*(RAMP.length-1)))];
     for(const e of eyes)if(((x-e.x)/(e.rx*Math.max(.35,e.f)))**2+((y-e.y)/e.ry)**2<1)c=' ';
    }
-   if(gl&&(!hit||gl.z>hit.z)&&!hit){ // cristal: solo se ve el borde
+   if(gl&&gl.z!=null&&hit.z==null){ // cristal: solo se ve el borde
     const n=normal(sdW,x,y,gl.z,'g'),f=1-Math.abs(n[2]);
     c=f>.7?'+':f>.4?':':'.';
    }
@@ -99,7 +99,7 @@ function render(o,R,C,t,face){
  }
  return{txt:out,mask};
 }
-function march(sd,x,y,kind,m=.004){let z=1.7;for(let k=0;k<70;k++){const d=sd(x,y,z,kind);if(d<m)return{z};z-=Math.max(d,.006);if(z<-1.7)return null}return null}
+function march(sd,x,y,kind){let z=1.3,dmin=9;for(let k=0;k<48;k++){const d=sd(x,y,z,kind);if(d<.004)return{z,dmin:0};if(d<dmin)dmin=d;z-=Math.max(d,.01);if(z<-1.3)break}return{z:null,dmin}}
 function normal(sd,x,y,z,kind){const e=.008,a=sd(x+e,y,z,kind)-sd(x-e,y,z,kind),b=sd(x,y+e,z,kind)-sd(x,y-e,z,kind),c=sd(x,y,z+e,kind)-sd(x,y,z-e,kind),m=Math.hypot(a,b,c)||1;return[a/m,b/m,c/m]}
 
 // ---------- las formas ----------
@@ -153,7 +153,9 @@ for(const o of SH){
 }
 const fondo=document.getElementById('fondo'),fino=document.getElementById('fino'),halo=document.getElementById('halo'),cara=document.getElementById('cara');
 halo.onchange=()=>grid.className='grid '+(halo.checked?'halo':'nohalo');
+let last=0;
 function frame(ms){
+ requestAnimationFrame(frame);if(ms-last<83)return;last=ms;
  const t=ms/1000,R=fino.checked?28:20,C=fino.checked?45:32;
  for(const c of cards){
   const r=render(c.o,R,C,t,cara.checked);c.small.textContent=r.txt;c.big.textContent=r.txt;
@@ -161,23 +163,30 @@ function frame(ms){
   const fs=fino.checked?5:7;c.small.style.fontSize=c.small.style.lineHeight=fs+'px';
   const fb=fino.checked?10:14;c.big.style.fontSize=c.big.style.lineHeight=fb+'px';
  }
- requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 // fondo negro con la forma de la figura, con el mismo brillo verde y las mismas rayas que la bola
-const off=document.createElement('canvas'),ox=off.getContext('2d');
-function bg(cv,pre,mask,R,C,k){
- const w=pre.offsetWidth,h=pre.offsetHeight,pad=10*k,MS=2,mw=C*MS,mh=R*MS;
+const M=.035; // cuánto sobresale el negro alrededor de la figura
+function bg(cv,pre,f,R,C,k){
+ const w=pre.offsetWidth,h=pre.offsetHeight,pad=6*k;
  if(cv.width!==w+2*pad||cv.height!==h+2*pad){cv.width=w+2*pad;cv.height=h+2*pad;cv.style.left=cv.style.top=-pad+'px'}
  const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!fondo.checked)return;
- // silueta en un lienzo diminuto, ampliada con suavizado: borde redondo sin escalones
- if(off.width!==mw+2||off.height!==mh+2){off.width=mw+2;off.height=mh+2}
- const im=ox.createImageData(mw+2,mh+2),d=im.data;
- for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)if(mask[j*mw+i]){const q=((j+1)*(mw+2)+i+1)*4;d[q]=3;d[q+1]=18;d[q+2]=3;d[q+3]=255}
- ox.putImageData(im,0,0);
- const sx=w/mw,sy=h/mh;x.save();x.imageSmoothingEnabled=true;x.shadowColor='rgba(57,255,106,.4)';x.shadowBlur=5*k;
- x.drawImage(off,pad-sx,pad-sy,(mw+2)*sx,(mh+2)*sy);
- x.shadowBlur=0;x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<cv.height;y+=3*k)x.fillRect(0,y,cv.width,k);x.restore();
+ const cw=w/C,ch=h/R,v=(i,j)=>(i<0||j<0||i>=C||j>=R)?9:f[j*C+i]-M;
+ x.beginPath();
+ // cuadrados marchantes: por cada hueco entre 4 muestras, el trozo que queda dentro, con bordes interpolados
+ for(let j=-1;j<R;j++)for(let i=-1;i<C;i++){
+  const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],V=P.map(q=>v(q[0],q[1]));
+  if(V.every(a=>a>=0))continue;
+  let first=true;const pt=(px,py)=>{const X=pad+(px+.5)*cw,Y=pad+(py+.5)*ch;first?x.moveTo(X,Y):x.lineTo(X,Y);first=false};
+  for(let n=0;n<4;n++){
+   const a=V[n],b=V[(n+1)%4],A=P[n],B=P[(n+1)%4];
+   if(a<0)pt(A[0],A[1]);
+   if((a<0)!==(b<0)){const t=a/(a-b);pt(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)}
+  }
+  x.closePath();
+ }
+ x.save();x.shadowColor='rgba(57,255,106,.35)';x.shadowBlur=3*k;x.fillStyle='#031203';x.fill('nonzero');
+ x.shadowBlur=0;x.clip();x.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<cv.height;y+=3*k)x.fillRect(0,y,cv.width,k);x.restore();
 }
 </script>
 </body>
