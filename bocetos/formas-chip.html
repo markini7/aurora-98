@@ -22,6 +22,7 @@
  .big{font-size:14px;line-height:14px}
  .halo .big,.halo .small{text-shadow:1px 0 #031203,-1px 0 #031203,0 1px #031203,0 -1px #031203,0 0 5px #39ff6a}
  .nohalo .big,.nohalo .small{text-shadow:0 0 3px #39ff6a}
+ .stk{position:relative}.stk canvas{position:absolute;left:0;top:0;pointer-events:none;filter:blur(.6px)}.stk pre{position:relative}
  .tag{font-size:11px;opacity:.75;text-align:center}
 </style>
 </head>
@@ -32,10 +33,11 @@
 </header>
 <div class="ops">
  <label><input type="checkbox" id="fino"> Más resolución (más letras, más pequeñas)</label>
- <label><input type="checkbox" id="halo" checked> Contorno oscuro</label>
+ <label><input type="checkbox" id="fondo" checked> Fondo negro</label>
+ <label><input type="checkbox" id="halo"> Contorno oscuro</label>
  <label><input type="checkbox" id="cara" checked> Con ojos</label>
 </div>
-<div class="grid halo" id="grid"></div>
+<div class="grid nohalo" id="grid"></div>
 <script>
 // ---------- utilidades 3D ----------
 const RAMP=' .:-=+*#%@';
@@ -75,7 +77,8 @@ function render(o,R,C,t,face){
  // ojos: puntos de la superficie proyectados en pantalla
  const eyes=[];
  if(face&&o.eyes)for(const e of o.eyes(t)){const w=rot(e.p,P.yaw,P.pitch,P.roll),n=rot(e.n,P.yaw,P.pitch,P.roll);if(n[2]>.22)eyes.push({x:w[0],y:w[1],f:n[2],rx:e.rx,ry:e.ry})}
- let out='';
+ let out='';const MS=2,mask=new Uint8Array(R*MS*C*MS);
+ for(let j=0;j<R*MS;j++)for(let i=0;i<C*MS;i++){const x=((i+.5)/MS-C/2)*cw,y=(R/2-(j+.5)/MS)*ch;if(march(sdW,x,y,'s',.1)||(o.glass&&march(sdW,x,y,'g',.1)))mask[j*C*MS+i]=1}
  for(let j=0;j<R;j++){
   for(let i=0;i<C;i++){
    const x=(i+.5-C/2)*cw,y=(R/2-j-.5)*ch;
@@ -94,9 +97,9 @@ function render(o,R,C,t,face){
   }
   out+='\n';
  }
- return out;
+ return{txt:out,mask};
 }
-function march(sd,x,y,kind){let z=1.7;for(let k=0;k<70;k++){const d=sd(x,y,z,kind);if(d<.004)return{z};z-=Math.max(d,.006);if(z<-1.7)return null}return null}
+function march(sd,x,y,kind,m=.004){let z=1.7;for(let k=0;k<70;k++){const d=sd(x,y,z,kind);if(d<m)return{z};z-=Math.max(d,.006);if(z<-1.7)return null}return null}
 function normal(sd,x,y,z,kind){const e=.008,a=sd(x+e,y,z,kind)-sd(x-e,y,z,kind),b=sd(x,y+e,z,kind)-sd(x,y-e,z,kind),c=sd(x,y,z+e,kind)-sd(x,y,z-e,kind),m=Math.hypot(a,b,c)||1;return[a/m,b/m,c/m]}
 
 // ---------- las formas ----------
@@ -145,21 +148,37 @@ SH.push({name:'Reloj de arena',d:'La arena cae, y al acabar se da la vuelta. El 
 const grid=document.getElementById('grid'),cards=[];
 for(const o of SH){
  const el=document.createElement('div');el.className='card';
- el.innerHTML=`<h2>${o.name}</h2><div class="d">${o.d}</div><div class="row"><div><pre class="small"></pre><div class="tag">tamaño real</div></div><div><pre class="big"></pre><div class="tag">ampliado</div></div></div>`;
- grid.appendChild(el);cards.push({o,small:el.querySelector('.small'),big:el.querySelector('.big')});
+ el.innerHTML=`<h2>${o.name}</h2><div class="d">${o.d}</div><div class="row"><div><div class="stk"><canvas></canvas><pre class="small"></pre></div><div class="tag">tamaño real</div></div><div><div class="stk"><canvas></canvas><pre class="big"></pre></div><div class="tag">ampliado</div></div></div>`;
+ grid.appendChild(el);const cv=el.querySelectorAll('canvas');cards.push({o,small:el.querySelector('.small'),big:el.querySelector('.big'),cs:cv[0],cb:cv[1]});
 }
-const fino=document.getElementById('fino'),halo=document.getElementById('halo'),cara=document.getElementById('cara');
+const fondo=document.getElementById('fondo'),fino=document.getElementById('fino'),halo=document.getElementById('halo'),cara=document.getElementById('cara');
 halo.onchange=()=>grid.className='grid '+(halo.checked?'halo':'nohalo');
 function frame(ms){
  const t=ms/1000,R=fino.checked?28:20,C=fino.checked?45:32;
  for(const c of cards){
-  const txt=render(c.o,R,C,t,cara.checked);c.small.textContent=txt;c.big.textContent=txt;
+  const r=render(c.o,R,C,t,cara.checked);c.small.textContent=r.txt;c.big.textContent=r.txt;
+  bg(c.cs,c.small,r.mask,R,C,1);bg(c.cb,c.big,r.mask,R,C,2);
   const fs=fino.checked?5:7;c.small.style.fontSize=c.small.style.lineHeight=fs+'px';
   const fb=fino.checked?10:14;c.big.style.fontSize=c.big.style.lineHeight=fb+'px';
  }
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+// fondo negro con la forma de la figura, con el mismo brillo verde y las mismas rayas que la bola
+const off=document.createElement('canvas'),ox=off.getContext('2d');
+function bg(cv,pre,mask,R,C,k){
+ const w=pre.offsetWidth,h=pre.offsetHeight,pad=10*k,MS=2,mw=C*MS,mh=R*MS;
+ if(cv.width!==w+2*pad||cv.height!==h+2*pad){cv.width=w+2*pad;cv.height=h+2*pad;cv.style.left=cv.style.top=-pad+'px'}
+ const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);if(!fondo.checked)return;
+ // silueta en un lienzo diminuto, ampliada con suavizado: borde redondo sin escalones
+ if(off.width!==mw+2||off.height!==mh+2){off.width=mw+2;off.height=mh+2}
+ const im=ox.createImageData(mw+2,mh+2),d=im.data;
+ for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)if(mask[j*mw+i]){const q=((j+1)*(mw+2)+i+1)*4;d[q]=3;d[q+1]=18;d[q+2]=3;d[q+3]=255}
+ ox.putImageData(im,0,0);
+ const sx=w/mw,sy=h/mh;x.save();x.imageSmoothingEnabled=true;x.shadowColor='rgba(57,255,106,.4)';x.shadowBlur=5*k;
+ x.drawImage(off,pad-sx,pad-sy,(mw+2)*sx,(mh+2)*sy);
+ x.shadowBlur=0;x.globalCompositeOperation='source-atop';x.fillStyle='rgba(0,0,0,.28)';for(let y=0;y<cv.height;y+=3*k)x.fillRect(0,y,cv.width,k);x.restore();
+}
 </script>
 </body>
 </html>
