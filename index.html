@@ -892,6 +892,7 @@ function snd(type){
  if(type==='post')tone(1000,.18,0,.04);
  else if(type==='err'){tone(660,.18,0,.06,'triangle');tone(440,.3,.12,.06,'triangle')}
  else if(type==='note'){tone(880,.09,0,.04,'sine');tone(1320,.14,.09,.04,'sine')}
+ else if(type==='tick'){tone(1046,.07,0,.018,'sine');tone(1568,.09,.05,.012,'sine')}
  else if(type==='chime'){[523,659,784,1047].forEach((f,i)=>tone(f,1.1-i*.15,i*.13,.035,'sine'))}
  else if(type==='disk'){for(let i=0;i<6;i++){const b=AC.createBuffer(1,600,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<600;k++)d[k]=(Math.random()*2-1)*(1-k/600);const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;g.gain.value=.05;n.connect(g).connect(AC.destination);n.start(t+i*.06+Math.random()*.04)}}
 }
@@ -980,7 +981,7 @@ async function showDownload(){
  const bar=$('#dlbar'),st=$('#dls');bar.style.width='97%';
  $('#dlclose').onclick=$('.tbb',d).onclick=()=>d.remove();
  await wait(1800);
- for(let k=97;k<=100;k++){bar.style.width=k+'%';st.textContent=k+' % · '+(100-k)*12+' KB restantes';snd('disk');await wait(700)}
+ for(let k=97;k<=100;k++){bar.style.width=k+'%';st.textContent=k+' % · '+(100-k)*12+' KB restantes';snd('tick');await wait(700)}
  $('#dlt').textContent='Descarga completada.';st.textContent='1,44 MB · guardado en C:\\Mis descargas';
  snd('note');
  const op=$('#dlopen');op.disabled=false;
