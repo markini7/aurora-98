@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voces de Chip</title>
+<meta name="claude:search" content="Probador de voces para Chip, un personaje de cara verde hecha con caracteres dentro de un ordenador de 1999. Se elige una voz sintetizada (pitidos, balbuceo, módem, teclas) y una frase, y Chip la dice letra a letra en un bocadillo. Tiene un interruptor para oír la versión roja y distorsionada.">
+<style>
+/* VOICE: juguete de prueba, ventana de 1999, directo
+   IDEA: un panel de propiedades de sonido de un sistema antiguo
+   PICTURE: Chip en verde fósforo con su bocadillo, grande arriba
+   COLOUR and TYPE: gris de ventana, azul de título, verde fósforo; Tahoma y monoespaciada para Chip
+   LAYOUT: Chip y bocadillo arriba; voces en rejilla; frases y ajustes debajo */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#008080;font:15px/1.4 Tahoma,Verdana,sans-serif;color:#000;padding:clamp(8px,3vw,28px)}
+.win{max-width:860px;margin:0 auto;background:#c0c0c0;padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff}
+.tb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px}
+.in{padding:12px}
+.stage{display:flex;gap:16px;align-items:center;background:#000;padding:18px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;min-height:190px}
+pre.chip{margin:0;font:bold 11px/1.05 "Courier New",monospace;color:#33ff66;text-shadow:0 0 6px #1f8f3a;flex:none;transition:color .2s}
+.red pre.chip{color:#ff3333;text-shadow:0 0 6px #8f1f1f}
+.bub{flex:1;background:#ffffe1;border:1px solid #000;padding:10px 12px;font-size:17px;min-height:64px;white-space:pre-wrap;position:relative}
+.bub::before{content:"";position:absolute;left:-9px;top:22px;border:8px solid transparent;border-right-color:#000;border-left:0}
+fieldset{border:0;margin:12px 0 0;padding:10px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #808080,inset 2px 2px #fff}
+legend{padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.btn{font:inherit;background:#c0c0c0;border:0;padding:8px 10px;min-height:44px;text-align:left;cursor:pointer;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.btn:active,.btn.on{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf;background:#d4d4d4}
+.btn b{display:block}.btn small{color:#333}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.lines{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+label{display:flex;align-items:center;gap:6px}
+input[type=range]{width:160px}
+input[type=checkbox]{width:18px;height:18px}
+.big{text-align:center;font-weight:bold}
+</style></head><body>
+<div class="win">
+ <div class="tb">Voces de Chip</div>
+ <div class="in">
+  <div class="stage" id="stage"><pre class="chip" id="face"></pre><div class="bub" id="bub">Elige una voz y pulsa una frase.</div></div>
+  <fieldset><legend>Voz</legend><div class="grid" id="voices"></div></fieldset>
+  <fieldset><legend>Frase</legend><div class="lines" id="lines"></div></fieldset>
+  <fieldset><legend>Ajustes</legend><div class="row">
+   <label>Velocidad <input type="range" id="spd" min="20" max="80" value="40"></label>
+   <label>Tono <input type="range" id="pit" min="-6" max="6" value="0"></label>
+   <label><input type="checkbox" id="red"> Chip en rojo (segunda mitad)</label>
+  </div></fieldset>
+ </div>
+</div>
+<script>
+{
+const VOICES=[
+ ['pip','Pitido fijo','Una nota igual por letra'],
+ ['ton','Pitido con entonación','Varía, sube en las preguntas, para en las comas'],
+ ['bab','Balbuceo','Sílabas según las vocales, idioma raro'],
+ ['mod','Módem','Chirridos cortos de ordenador'],
+ ['tec','Teclas','Clics suaves, como si escribiera']
+];
+const LINES=['¡Hola! Soy Chip. Estoy aquí para ayudarte.','¿Qué es eso? Déjame verlo... ¡Es parte de mi memoria!','¡Bum! Je, je. Otra vez será.','Ya tengo todo lo que necesitaba para encontrar esas criptomonedas.','No deberías haber hecho eso.'];
+const FACE=['   .-""""""-.','  /          \\',' |  ()    ()  |',' |            |',' |  \\      /  |','  \\  `----\'  /',"   '-......-'"];
+const FACE2=['   .-""""""-.','  /          \\',' |  ()    ()  |',' |            |',' |    ----    |','  \\          /',"   '-......-'"];
+const $=id=>document.getElementById(id);
+let voice='ton',AC=null,timer=null,run=0;
+$('voices').innerHTML=VOICES.map(([k,n,d])=>`<button class="btn${k===voice?' on':''}" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('');
+$('lines').innerHTML=LINES.map((l,i)=>`<button class="btn" data-l="${i}"></button>`).join('');
+document.querySelectorAll('[data-l]').forEach(b=>b.textContent=LINES[b.dataset.l]);
+const face=open=>{$('face').textContent=(open?FACE:FACE2).join('\n')};face(true);
+$('red').onchange=()=>$('stage').classList.toggle('red',$('red').checked);
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(_){return null}}
+function out(a){
+ if(!$('red').checked)return a.destination;
+ const ws=a.createWaveShaper(),c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*6)}ws.curve=c;
+ const g=a.createGain();g.gain.value=.6;ws.connect(g).connect(a.destination);return ws;
+}
+function env(a,g,t,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setValueAtTime(v,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d)}
+const semi=n=>Math.pow(2,n/12);
+const VOW={a:[800,1200],e:[420,1900],i:[300,2300],o:[480,820],u:[330,700]};
+const plain=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let lastV='a';
+function sound(ch,i,txt){
+ const a=ac();if(!a)return;const t=a.currentTime+.01,red=$('red').checked,base=semi(+$('pit').value)*(red?.6:1),dst=out(a);
+ const c=plain(ch);if(!/[a-z0-9]/.test(c))return;
+ const ab=txt.lastIndexOf('¿',i),ce=txt.indexOf('?',i),q=ab>-1&&ab>txt.lastIndexOf('?',i-1)&&ce>-1&&ce-i<6;
+ if(voice==='pip'){const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=420*base;env(a,g,t,.05,.05);o.connect(g).connect(dst);o.start(t);o.stop(t+.06)}
+ else if(voice==='ton'){const o=a.createOscillator(),g=a.createGain();o.type='triangle';let f=360*base*semi((i*7%5)-2);if(q)f*=semi(4);o.frequency.value=f;env(a,g,t,.055,.09);o.connect(g).connect(dst);o.start(t);o.stop(t+.07)}
+ else if(voice==='bab'){
+  const v='aeiou'.includes(c)?c:lastV;if('aeiou'.includes(c))lastV=c;
+  const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';let f=210*base*semi(((c.charCodeAt(0)*5)%7)-3);if(q)f*=semi(3);
+  o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.06,t+.05);
+  const mix=a.createGain();mix.gain.value=1;
+  VOW[v].forEach((fr,k)=>{const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(red?.8:1);bp.Q.value=k?9:6;o.connect(bp).connect(mix)});
+  env(a,g,t,.065,.5);mix.connect(g).connect(dst);o.start(t);o.stop(t+.08);
+ }
+ else if(voice==='mod'){const o=a.createOscillator(),g=a.createGain();o.type='sine';const f=(900+(c.charCodeAt(0)%6)*260)*base;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.8,t+.04);env(a,g,t,.045,.05);o.connect(g).connect(dst);o.start(t);o.stop(t+.06)}
+ else if(voice==='tec'){const n=Math.floor(a.sampleRate*.018),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=(2200+(i%3)*300)*base;f.Q.value=2;g.gain.value=.25;s.connect(f).connect(g).connect(dst);s.start(t)}
+}
+function say(txt){
+ clearTimeout(timer);const my=++run;let i=0;$('bub').textContent='';
+ const step=()=>{if(my!==run)return;if(i>=txt.length){face(true);return}
+  const ch=txt[i];$('bub').textContent+=ch;face(i%2===0);sound(ch,i,txt);i++;
+  const ms=+$('spd').value;let wait=ms;if(/[,]/.test(ch))wait=ms*5;if(/[.!?]/.test(ch))wait=ms*7;if(ch===' ')wait=ms*.8;
+  timer=setTimeout(step,wait)};
+ step();
+}
+let lastLine=0;
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-v]');if(v){voice=v.dataset.v;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b===v));ac();say(LINES[lastLine]);return}
+ const l=e.target.closest('[data-l]');if(l){lastLine=+l.dataset.l;ac();say(LINES[lastLine])}
+});
+}
+</script>
+</body></html>
