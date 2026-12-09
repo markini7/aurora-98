@@ -81,6 +81,13 @@ Resumen de la historia:
   la ventana activa enseñando solo los ojos (si lo tocas se asusta y se esconde). Si no tocas nada, vuelve a la barra,
   bosteza, se duerme y ronca. Sonidos suaves al rodar, botar y caer. Habla con voz de peluche. Mientras esconde una mina
   del Buscaminas no se mueve. El código está en el bloque «Chip: movimiento libre» (`CM`, `cmStep`, `cmThink`).
+- Gestos al tratarlo: si lo agitas se marea (ojos en espiral brillantes); si lo agitas mucho se pone verde apagado,
+  dice «Uf…» y se queda tumbado unos segundos. El primer toque le hace hablar, los siguientes son toquecitos y al quinto
+  se enfada (ojos y boca de enfado, gruñido) y se aparta rodando. Si lo lanzas fuerte contra un lado se aplasta, se queda
+  pegado y resbala. Si cae desde muy alto se queda del revés hasta que lo tocas. Con el ratón quieto encima, o el dedo
+  apoyado, cierra los ojos contento y ronronea. Se ríe con sonido al perder al Buscaminas.
+- Gestos pendientes (por tandas): convertirse en pincel al abrir el Dibujo (ojo: no debe chocar con el código oculto
+  del Dibujo) y en reloj de arena al esperar algo; aplaudir botando al ganar al Buscaminas; malabares con sus letras.
 - `?saltar` al final de la dirección se salta el arranque. Apagar o reiniciar vuelve al botón de encendido.
 - Valores provisionales al principio del bloque de arranque del código: `OWNER`, `STOP_DATE`, `STOP_TIME`, `PASS_HASH`, `PASS_HINT`.
 - El escritorio y sus archivos siguen siendo los de la demo (Mis documentos, ideas.txt, etc.).

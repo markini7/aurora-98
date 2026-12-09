@@ -203,6 +203,8 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
 .cst pre{margin:0;font:7px/7px "Courier New",Courier,monospace;letter-spacing:0;color:#39ff6a;text-shadow:0 0 3px #39ff6a;will-change:transform}
 .cbal{position:absolute;left:-80px;bottom:calc(100% - 6px);width:230px;background:#ffffe1;border:1px solid #000;border-radius:7px;padding:7px 9px;white-space:pre-line;line-height:1.4;display:none;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
 .cbal.show{display:block}
+.csp{font-weight:bold;color:#c8ffd6;text-shadow:0 0 4px #39ff6a,0 0 2px #fff}
+#chip .cst pre{transition:color .8s,text-shadow .8s}#chip.sick .cst pre{color:#1f9a40;text-shadow:0 0 2px #1f9a40}
 .cbal.dn{bottom:auto;top:calc(100% - 6px)}.cbal.dn::after{bottom:auto;top:-9px;border-top:0;border-bottom:9px solid #ffffe1;filter:drop-shadow(0 -1px 0 #000)}
 .cbal::after{content:"";position:absolute;left:var(--tl,146px);bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#ffffe1;filter:drop-shadow(0 1px 0 #000)}
 .cpt{position:absolute;font:bold 15px "Courier New",monospace;color:#39ff6a;text-shadow:0 0 4px #39ff6a;pointer-events:none;animation:cup 1.8s ease-out forwards;z-index:2}
@@ -911,6 +913,8 @@ function chipSyl(f,v,d,st,pk,gl=1.04){
  mix.connect(lp).connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
 }
 // risa: «ji, ji, ji, ja» al ritmo de los botes de la cabeza
+function chipGrumble(){chipSyl(215,'u',.12,0,.42,.86);chipSyl(185,'o',.17,.15,.42,.8)}
+function chipPurr(){chipSyl(150,'u',.38,0,.13,.97)}
 function chipLaugh(){[[.45,470,'i'],[.75,445,'i'],[1.04,420,'i'],[1.34,370,'a']].forEach(([st,f,v],k)=>chipSyl(f,v,k<3?.09:.14,st,.5,k<3?.93:.86))}
 function chipVoice(txt,i){
  const c=txt[i].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!/[a-z0-9]/.test(c))return;
@@ -1041,7 +1045,9 @@ const CA={
  laugh:{dur:2000,f(S,p,e){const env=Math.min(1,p/.15,(1-p)/.2),ha=Math.abs(Math.sin(e/95));
   S.look=[.08*Math.sin(e/400),-(.42+.1*ha)*env];S.mouth=env>.3?'laugh':'smile';S.open=.45+.55*ha;S.eyeMode=env>.3?'happy':'';S.bob=-2*ha*env}},
  appear:{dur:1700,f(S,p){S.appear=cEase(p);S.scale=.75+.25*cEase(p)}},
- dizzy:{dur:1700,f(S,p,e){const k=1-p*.7;S.look=[.3*Math.cos(e/105)*k,.22*Math.sin(e/105)*k];S.eye=.78;S.mouth='o';const n=e/420|0;if(n!==this.n&&n<3){this.n=n;cSpark('*',30+Math.random()*40,14,(Math.random()-.5)*30)}}},
+ dizzy:{dur:1700,f(S,p,e){const k=1-p*.7;S.look=[.3*Math.cos(e/105)*k,.22*Math.sin(e/105)*k];S.eyeMode='spiral';S.mouth='o';const n=e/420|0;if(n!==this.n&&n<3){this.n=n;cSpark('*',30+Math.random()*40,14,(Math.random()-.5)*30)}}},
+ boop:{dur:320,f(S,p){S.eye=.15+.85*p;S.blink=0;S.mouth='o'}},
+ angry:{dur:2600,f(S,p,e){S.eyeMode='angry';S.mouth='frown';S.shake=e<260?2:0}},
  lookAt:{dur:2600,f(S){if(cLook&&cLook.isConnected){const r=cLook.getBoundingClientRect();S.target=[r.left+r.width/2,r.top+r.height/2]}}}
 };
 function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush();if(n==='laugh')chipLaugh()}
@@ -1069,20 +1075,29 @@ function chipEvent(type,w){
 // arrastrar a Chip: al soltarlo cae (o sale lanzado si lo sueltas en marcha); un toque sin arrastrar le hace hablar
 cst.addEventListener('pointerdown',e=>{
  e.preventDefault();const sr=scr.getBoundingClientRect(),px=(e.clientX-sr.left)/S,py=(e.clientY-sr.top)/S,ox=CM.x-px,oy=CM.y-py;let moved=false,lx=px,ly=py;CM.lt=performance.now();
- track(cst,e,(dx,dy)=>{if(!moved&&Math.hypot(dx,dy)>4){moved=true;cmGrab()}if(!moved)return;
+ CM.holdT=performance.now();CM.hold=true;
+ track(cst,e,(dx,dy)=>{if(!moved&&Math.hypot(dx,dy)>4){moved=true;CM.hold=false;CM.pet=false;cmGrab()}if(!moved)return;
   const nx=px+dx,ny=py+dy,now=performance.now(),k=Math.max(.008,(now-CM.lt)/1000);
-  CM.dvx=CM.dvx*.55+(nx-lx)/k*.45;CM.dvy=CM.dvy*.55+(ny-ly)/k*.45;lx=nx;ly=ny;CM.lt=now;
+  const ivx=(nx-lx)/k,ivy=(ny-ly)/k;CM.dvx=CM.dvx*.55+ivx*.45;CM.dvy=CM.dvy*.55+ivy*.45;lx=nx;ly=ny;CM.lt=now;
+  if(Math.hypot(ivx,ivy)>260){const d=Math.abs(ivx)>Math.abs(ivy)?(ivx>0?1:2):(ivy>0?3:4);if(CM.shDir&&d!==CM.shDir&&((d<3)===(CM.shDir<3)))CM.shk+=1;CM.shDir=d}
   CM.x=cmClamp(nx+ox,CR,W-CR);CM.y=cmClamp(ny+oy,CR,cmGround())},
- ()=>{if(moved){cmRelease();return}
+ ()=>{CM.hold=false;if(moved){cmRelease();return}
+  if(CM.pet){CM.pet=false;return}
   if(CM.mode==='peek'){chipPlay('surprised');cmDuck()}
-  else if(cAct&&cAct.name==='sleep')chipPlay('wake');else chipSay(C_LINES[Math.random()*C_LINES.length|0])});
+  else if(cAct&&cAct.name==='sleep')chipPlay('wake');
+  else if(CM.flip){CM.flip=false;CM.angRest=0;CM.sqv-=3.5;cmS('pop');CM.busy=true}
+  else if(CM.lie){CM.sqv+=2}
+  else cmTap()});
 });
 /* ---------- Chip: movimiento libre por la pantalla ---------- */
 // Chip es una bola: rueda por la barra de tareas y por encima de las ventanas, bota, se cae y se asoma detrás de la ventana activa.
 const CR=52,CBX=75,CBY=73,CG=1900,TAU=Math.PI*2,CPK=-3;
 const CM={mode:'rest',x:0,y:0,vx:0,vy:0,ang:0,av:0,surf:null,target:null,after:null,hops:0,hopH:[],sq:0,sqv:0,next:0,
  ct:0,launch:null,skipWin:false,toPeek:null,peekW:null,peekT:0,peekDur:0,pwx:0,pwy:0,hiddenFall:false,fellOff:false,bounces:0,
- lastWX:0,lastWY:0,busy:false,dvx:0,dvy:0,lt:0,snoreT:0,rum:null};
+ lastWX:0,lastWY:0,busy:false,dvx:0,dvy:0,lt:0,snoreT:0,rum:null,angRest:0,flip:false,lie:0,shk:0,shDir:0,shLv:0,big:false,
+ wq:0,wqv:0,side:0,taps:0,tapT:0,pet:false,petT:0,purrT:0,vmax:118,hold:false,holdT:0};
+let cMouseT=0,cMouse=false;
+document.addEventListener('pointermove',e=>{cMouse=e.pointerType==='mouse';if(cMouse)cMouseT=performance.now()},true);
 const cmGround=()=>H-30-CR;
 const cmClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function cmWinOK(w){return !!w&&wins.includes(w)&&!w.min&&!w.max&&!w.o.dialog&&w.el.isConnected}
@@ -1099,8 +1114,9 @@ function cmZ(w){chipEl.style.zIndex=w?w.z:''}
 function cmPlace(){chipEl.style.left=(CM.x-CBX)+'px';chipEl.style.top=(CM.y-CBY)+'px'}
 function cmInit(){
  Object.assign(CM,{mode:'rest',x:W-14-CBX,y:cmGround(),vx:0,vy:0,ang:0,av:0,surf:{k:'bar',y:H-30,x0:-1e4,x1:1e4},target:null,after:null,hops:0,
-  sq:0,sqv:0,toPeek:null,peekW:null,hiddenFall:false,fellOff:false,skipWin:false,busy:false,next:performance.now()+9000});
- cmZ(null);cmPlace();
+  sq:0,sqv:0,toPeek:null,peekW:null,hiddenFall:false,fellOff:false,skipWin:false,busy:false,next:performance.now()+9000,
+  angRest:0,flip:false,lie:0,shk:0,shLv:0,big:false,wq:0,wqv:0,taps:0,pet:false,vmax:118});
+ cmZ(null);cmPlace();chipEl.classList.remove('sick');
 }
 // --- sonidos de movimiento (suaves y bajitos) ---
 function cmAC(){return AC&&AC.state==='running'?AC:null}
@@ -1150,31 +1166,38 @@ function cmLaunch(){
  if(CM.toPeek){cmZ(CM.toPeek);CM.skipWin=true}
 }
 function cmLand(s){
- const imp=CM.vy;CM.y=s.y-CR;cmS('thud',imp);if(CM.fellOff&&imp>650)CM.dz=true;CM.sqv+=Math.min(6,imp/75);
+ const imp=CM.vy;CM.y=s.y-CR;cmS('thud',imp);if(CM.fellOff&&imp>650)CM.dz=true;if(CM.fellOff&&s.k==='bar'&&imp>Math.sqrt(2*CG*.62*(cmGround()-CR))&&!CM.bounces)CM.big=true;CM.sqv+=Math.min(6,imp/75);
  if(imp>560&&CM.bounces<2&&!CM.hops){CM.vy=-imp*.36;CM.vx*=.85;CM.bounces++;return}
  CM.vy=0;CM.vx*=.35;CM.mode='rest';CM.surf=s;CM.skipWin=false;if(s.w){CM.lastWX=s.w.x;CM.lastWY=s.w.y}
  if(CM.hiddenFall){CM.hiddenFall=false;cmZ(null)}
- if(CM.dz){setTimeout(()=>chipOn&&chipPlay('dizzy'),120)}CM.dz=false;CM.fellOff=false;
+ if(CM.shLv===2){CM.lie=performance.now()+5500;CM.angRest=(Math.random()<.5?-1:1)*Math.PI/2;CM.busy=true;setTimeout(()=>chipOn&&CM.lie&&chipSay('Uf…',2200),500)}
+ else if(CM.big){CM.flip=true;CM.angRest=Math.PI;CM.busy=true;setTimeout(()=>chipOn&&CM.flip&&cSpark('?',60,20,10),700)}
+ else if(CM.dz||CM.shLv===1){const l=CM.shLv===1;setTimeout(()=>{if(!chipOn)return;chipPlay('dizzy');if(l)cAct.dur=2800},120)}
+ CM.dz=false;CM.big=false;CM.shLv=0;CM.fellOff=false;
  if(CM.hops>0){CM.hops--;const h=CM.hopH.shift()||20;setTimeout(()=>{if(CM.mode==='rest'&&chipOn)cmCrouch(0,-Math.sqrt(2*CG*h))},70)}
 }
+function cmWall(sd,v){CM.mode='wall';CM.side=sd;CM.vx=0;CM.vy=0;CM.ct=0;CM.av=0;CM.wqv+=Math.min(9,v/75);cmS('thud',v*1.3);CM.sq=0;CM.sqv=0}
 function cmFall(off){CM.mode='air';CM.vy=Math.max(CM.vy,0);CM.surf=null;CM.target=null;CM.after=null;CM.fellOff=!!off;CM.skipWin=false}
 function cmDuck(){if(CM.mode!=='peek')return;CM.lastPeek=performance.now();CM.mode='duck';CM.ct=0}
 function cmAbortPeek(){CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;cmZ(null);cmFall(false)}
-function cmGrab(){cmZ(null);CM.mode='drag';CM.target=null;CM.after=null;CM.hops=0;CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;CM.busy=true;CM.dvx=CM.dvy=0;
+function cmGrab(){cmZ(null);CM.flip=false;CM.lie=0;CM.angRest=0;CM.shk=0;CM.shDir=0;CM.pet=false;chipEl.classList.remove('sick');CM.mode='drag';CM.target=null;CM.after=null;CM.hops=0;CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;CM.busy=true;CM.dvx=CM.dvy=0;
  if(cAct&&cAct.name==='sleep')chipPlay('wake')}
 function cmRelease(){const fresh=performance.now()-CM.lt<90;CM.vx=fresh?cmClamp(CM.dvx,-700,700):0;CM.vy=fresh?cmClamp(CM.dvy,-700,700):0;
- CM.mode='air';CM.bounces=0;CM.surf=null;CM.skipWin=false;CM.fellOff=true;CM.av=CM.vx/CR}
+ CM.mode='air';CM.bounces=0;CM.surf=null;CM.skipWin=false;CM.fellOff=true;CM.av=CM.vx/CR;
+ CM.shLv=CM.shk>=13?2:CM.shk>=5?1:0;if(CM.shLv===2)chipEl.classList.add('sick')}
 // --- paso de física; devuelve hacia dónde mira al moverse ---
 function cmStep(dt,t){
  let gaze=null;
  // muelle de aplastamiento (positivo: aplastado; negativo: estirado)
  CM.sqv+=(-900*CM.sq-24*CM.sqv)*dt;CM.sq+=CM.sqv*dt;CM.sq=cmClamp(CM.sq,-.25,.32);
+ {const tg=CM.mode==='wall'?(CM.ct<.45?.2:.1):0;CM.wqv+=(-700*(CM.wq-tg)-20*CM.wqv)*dt;CM.wq=cmClamp(CM.wq+CM.wqv*dt,-.15,.34)}
+ if(CM.lie&&CM.mode==='rest')CM.sq+=(.1-CM.sq)*Math.min(1,dt*4);
  const m=CM.mode;
  if(m==='crouch'){CM.ct+=dt;CM.sq+=(.2-CM.sq)*Math.min(1,dt*22);CM.sqv=0;if(CM.ct>=.13)cmLaunch()}
  else if(m==='air'){
   const pb=CM.y+CR;CM.vy+=CG*dt;CM.x+=CM.vx*dt;CM.y+=CM.vy*dt;CM.ang+=CM.av*dt;
-  if(CM.x<CR){CM.x=CR;CM.vx=Math.abs(CM.vx)*.5;CM.av=CM.vx/CR;cmS('thud',Math.abs(CM.vx)*.6)}
-  if(CM.x>W-CR){CM.x=W-CR;CM.vx=-Math.abs(CM.vx)*.5;CM.av=CM.vx/CR;cmS('thud',Math.abs(CM.vx)*.6)}
+  for(const sd of[-1,1]){if(sd<0?CM.x<CR:CM.x>W-CR){const v=Math.abs(CM.vx);CM.x=sd<0?CR:W-CR;
+   if(v>420&&CM.y<cmGround()-30&&!CM.toPeek){cmWall(sd,v)}else{CM.vx=-sd*v*.5;CM.av=CM.vx/CR;cmS('thud',v*.6)}}}
   if(CM.y<CR&&CM.vy<0){CM.y=CR;CM.vy=0}
   if(CM.toPeek){const w=CM.toPeek;if(!cmWinOK(w)){cmAbortPeek()}else if(CM.vy>=0&&!(CM.x>cmX0(w)+CR*.6&&CM.x<cmX1(w)-CR*.6&&Math.abs(CM.y-(w.y+CPK))<22)){CM.toPeek=null;CM.hiddenFall=true;CM.bounces=2}else if(CM.vy>=0){CM.mode='peek';CM.peekW=w;CM.toPeek=null;CM.y=w.y+CPK;CM.vy=0;CM.vx=0;CM.peekT=0;
    CM.peekDur=4600+Math.random()*2600;CM.pwx=w.x;CM.pwy=w.y;CM.sqv-=2.2;cmS('pop')}}
@@ -1189,15 +1212,15 @@ function cmStep(dt,t){
   else s.y=H-30;
   if(CM.mode==='rest'){
    CM.y=s.y-CR;
-   if(CM.target!=null){const d=CM.target-CM.x,dir=Math.sign(d),vmax=Math.min(118,Math.sqrt(2*240*Math.abs(d)));
-    CM.vx+=cmClamp(dir*vmax-CM.vx,-260*dt,260*dt);
+   if(CM.target!=null){const d=CM.target-CM.x,dir=Math.sign(d),ac=CM.vmax>150?520:240,vmax=Math.min(CM.vmax,Math.sqrt(2*ac*Math.abs(d)));
+    CM.vx+=cmClamp(dir*vmax-CM.vx,-(ac+20)*dt,(ac+20)*dt);
     if(Math.abs(d)<1.2&&Math.abs(CM.vx)<14){CM.x=CM.target;CM.vx=0;CM.target=null}}
    else CM.vx*=Math.exp(-3*dt);
    CM.x+=CM.vx*dt;
    if(s.k==='bar'){if(CM.x<CR){CM.x=CR;CM.vx=0;CM.target=null}if(CM.x>W-CR){CM.x=W-CR;CM.vx=0;CM.target=null}}
    else if(CM.x<s.x0-CR*.12||CM.x>s.x1+CR*.12){CM.target=null;cmFall(true)}
    if(Math.abs(CM.vx)>3){CM.av=CM.vx/CR;CM.ang+=CM.av*dt;gaze=[cmClamp(CM.vx/260,-.42,.42),.06]}
-   else{const nr=Math.round(CM.ang/TAU)*TAU;CM.av+=((nr-CM.ang)*55-CM.av*6.5)*dt;CM.ang+=CM.av*dt;
+   else{CM.vmax=118;const nr=Math.round((CM.ang-CM.angRest)/TAU)*TAU+CM.angRest;CM.av+=((nr-CM.ang)*55-CM.av*6.5)*dt;CM.ang+=CM.av*dt;
     const up=Math.abs(CM.ang-nr)<.05&&Math.abs(CM.av)<.4;
     if(up&&CM.target==null&&CM.after){const a=CM.after;CM.after=null;
      if(a.k==='peek'&&cmWinOK(a.w)&&cmPeekable(a.w)&&CM.surf.k==='bar'){CM.toPeek=a.w;CM.skipWin=true;cmCrouch(0,-Math.sqrt(2*CG*(CM.y-(a.w.y+CPK))))}}
@@ -1213,25 +1236,61 @@ function cmStep(dt,t){
    const p=CM.peekT;gaze=p<1.1?null:p<2.4?[-.42,.12]:p<3.7?[.42,.12]:null;
    if(p>CM.peekDur/1000)cmDuck()}
  }
+ else if(m==='wall'){
+  CM.ct+=dt;if(CM.ct>.45){CM.vy=Math.min(110,CM.vy+240*dt);CM.y+=CM.vy*dt}
+  {const nr=Math.round(CM.ang/TAU)*TAU;CM.av+=((nr-CM.ang)*40-CM.av*7)*dt;CM.ang+=CM.av*dt}
+  if(CM.y>=cmGround()-2||CM.ct>1.5){CM.mode='air';CM.vx=-CM.side*70;CM.av=CM.vx/CR;CM.vy=Math.max(CM.vy,30);cmS('pop')}
+  gaze=[CM.side*.3,.1];
+ }
  else if(m==='duck'){
   const w=CM.peekW;CM.ct+=dt;if(cmWinOK(w)){CM.x+=w.x-CM.pwx;CM.pwx=w.x}
   CM.y+=150*dt;if(CM.ct>.32){CM.mode='air';CM.vy=80;CM.vx=0;CM.av=0;CM.hiddenFall=true;CM.skipWin=true;CM.peekW=null;CM.bounces=2}
   gaze=[0,.2];
  }
- if(m==='drag'){CM.ang+=(Math.round(CM.ang/TAU)*TAU-CM.ang)*Math.min(1,dt*6);gaze=[cmClamp(CM.dvx/900,-.4,.4),cmClamp(CM.dvy/900,-.3,.4)]}
- if(CM.mode!=='air'&&CM.mode!=='drag'&&CM.mode!=='peek'&&CM.mode!=='duck'){CM.x=cmClamp(CM.x,CM.surf&&CM.surf.k==='win'?-1e4:CR,CM.surf&&CM.surf.k==='win'?1e4:W-CR)}
- if(CM.y>cmGround()&&CM.mode!=='air'&&CM.mode!=='duck'){CM.y=cmGround()}
+ if(m==='drag'){CM.shk=Math.max(0,CM.shk-1.3*dt);CM.ang+=(Math.round(CM.ang/TAU)*TAU-CM.ang)*Math.min(1,dt*6);gaze=[cmClamp(CM.dvx/900,-.4,.4),cmClamp(CM.dvy/900,-.3,.4)]}
+ if(CM.mode!=='air'&&CM.mode!=='drag'&&CM.mode!=='peek'&&CM.mode!=='duck'&&CM.mode!=='wall'){CM.x=cmClamp(CM.x,CM.surf&&CM.surf.k==='win'?-1e4:CR,CM.surf&&CM.surf.k==='win'?1e4:W-CR)}
+ if(CM.y>cmGround()&&CM.mode!=='air'&&CM.mode!=='duck'&&CM.mode!=='wall'){CM.y=cmGround()}
  // estirarse en el aire según la velocidad
  const air=CM.mode==='air'?-Math.min(.12,Math.abs(CM.vy)/5200):0;
  cmRumble(CM.mode==='rest'&&Math.abs(CM.vx)>4?Math.min(.05,Math.abs(CM.vx)/118*.045)*(.85+.15*Math.sin(CM.ang*2)):0);
  cmPlace();
+ if(Math.abs(CM.wq)>.004){const q=CM.wq;return{gaze,sx:1-q,sy:1+q*.55,o:(CM.side<0?CBX-CR:CBX+CR)+'px 50%'}}
  const q=CM.sq+air;return{gaze,sx:1+q*.62,sy:1-q};
+}
+// --- toques: el primero habla, los siguientes son toquecitos y al quinto se enfada y se aparta ---
+function cmTap(){
+ const now=performance.now();if(now-CM.tapT>2500)CM.taps=0;CM.taps++;CM.tapT=now;const n=CM.taps;
+ if(n===1){chipSay(C_LINES[Math.random()*C_LINES.length|0]);return}
+ if(n<5){chipPlay('boop');CM.sqv+=3.5;chipSyl(300+n*45,'i',.06,0,.38,1.08);return}
+ CM.taps=1;chipPlay('angry');chipGrumble();CM.sqv+=4;setTimeout(()=>chipOn&&cmFlee(),380);
+}
+function cmFlee(){
+ if(CM.mode!=='rest'||CM.flip||CM.lie)return;const sr=scr.getBoundingClientRect(),px=(cpx-sr.left)/S,[a,b]=cmRollRange(CM.surf);
+ let d=Math.sign(CM.x-px)||1,tx=cmClamp(CM.x+d*230,a,b);if(Math.abs(tx-CM.x)<90){d=-d;tx=cmClamp(CM.x+d*230,a,b)}
+ CM.after=null;CM.hops=0;CM.busy=true;CM.vmax=210;CM.target=tx;CM.next=performance.now()+9000;
+}
+// --- la cara según lo que le pasa (encima de la animación que toque) ---
+function cmFace(St,t){
+ // acariciar: ratón quieto encima, o dedo apoyado sin moverlo
+ const sr=scr.getBoundingClientRect(),bx=sr.left+CM.x*S,by=sr.top+CM.y*S,over=Math.hypot(cpx-bx,cpy-by)<CR*S*.85;
+ const can=CM.mode==='rest'&&Math.abs(CM.vx)<5&&!CM.flip&&!CM.lie&&!(cAct&&['sleep','angry','talk','dizzy','appear'].includes(cAct.name));
+ const want=can&&((cMouse&&over&&t-cMouseT>700)||(CM.hold&&t-CM.holdT>550));
+ if(want&&!CM.pet){CM.pet=true;CM.petT=t;CM.purrT=t+250;cSpark('♥',58,22,8);if(CM.target!=null)CM.target=null}
+ else if(!want&&CM.pet&&!CM.hold)CM.pet=false;
+ if(CM.pet){St.eyeMode='happy';St.mouth='smile';St.blink=0;St.look=[.07*Math.sin((t-CM.petT)/480),.04];St.slow=1;if(t>CM.purrT){CM.purrT=t+1500;chipPurr()}}
+ if(CM.mode==='drag'&&CM.shk>3){St.eyeMode='spiral';St.mouth='o';St.look=[.25*Math.cos(t/110),.2*Math.sin(t/110)]}
+ if(CM.mode==='wall'){St.eye=CM.ct<.45?.2:.5;St.blink=0;St.mouth='o'}
+ if(CM.flip||CM.lie||CM.pet||CM.mode==='wall')cNextIdle=Math.max(cNextIdle,t+5000);
+ if(CM.flip){St.eye=.85;St.mouth='o';St.look=[0,0]}
+ if(CM.lie){St.eye=.22;St.blink=0;St.mouth='small';St.look=[0,.1];St.eyeMode='';
+  if(t>CM.lie&&CM.mode==='rest'){CM.lie=0;CM.angRest=0;CM.sqv-=3;cmS('pop');setTimeout(()=>chipEl.classList.remove('sick'),400);CM.next=t+4000}}
 }
 // --- qué hace por su cuenta ---
 function cmThink(t,idle){
- if(!chipOn||CM.busy||CM.mode!=='rest'||t<CM.next)return;
+ if(!chipOn||CM.flip||CM.lie||CM.pet)return;
+ if(CM.busy||CM.mode!=='rest'||t<CM.next)return;
  if(HS.on&&HS.pos.chip&&!HS.pos.chip.found)return; // está sentado encima de una mina
- if(cAct&&['sleep','yawn','appear','wake','surprised','laugh','talk','dizzy'].includes(cAct.name))return;
+ if(cAct&&['sleep','yawn','appear','wake','surprised','laugh','talk','dizzy','angry'].includes(cAct.name))return;
  if(cbal.classList.contains('show'))return;
  const w=cmActive(),onBar=!CM.surf||CM.surf.k==='bar';
  if(idle>36000){if(!onBar)cmStart('down');return}
@@ -1256,6 +1315,7 @@ function chipLoop(t){
  const St={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,eyeMode:'',blink:1,mouth:'smile',open:0,sx:1,sy:1,scale:1,shake:0,wobble:0,bob:0,appear:1};
  if(cAct){const e=t-cAct.t0,p=Math.min(1,e/cAct.dur);cAct.f(St,p,e);if(p>=1){const en=cAct.end;cAct=null;en&&en()}}
  const idle=t-cLast;
+ cmFace(St,t);
  cmThink(t,idle);
  if(cAct&&cAct.name==='sleep'&&t>CM.snoreT){CM.snoreT=t+3800;cmS('snore')}
  if(!cAct&&idle>4000&&t>cNextIdle&&!cbal.classList.contains('show')&&!(idle>40000&&(CM.busy||CM.mode!=='rest'||(CM.surf&&CM.surf.k!=='bar')))){
@@ -1276,17 +1336,19 @@ function chipLoop(t){
  if(t>cNextBlink){cBlinkT=t;cNextBlink=t+2000+Math.random()*4000}
  const bt=(t-cBlinkT)/160,bl=St.blink&&bt<1?Math.abs(1-2*bt)*.9+.1:1,eyeR=Math.max(.06,St.eye*bl);
  const c1=Math.cos(cYaw),s1=Math.sin(cYaw),c2=Math.cos(cPitch),s2=Math.sin(cPitch),R=C_R0*St.scale,ra=Math.cos(CM.ang),rb=Math.sin(CM.ang);
- let out='';
+ const out=[],sp=[[9,-1],[9,-1]];
  for(let j=0;j<C_ROWS;j++){
   for(let i=0;i<C_COLS;i++){
    const x=(i+.5-C_COLS/2)*.6/(R*St.sx),y=(C_ROWS/2-j-.5)/(R*St.sy),d2=x*x+y*y;
-   if(d2>1){out+=' ';continue}
+   if(d2>1){out.push(' ');continue}
    const z=Math.sqrt(1-d2),br=.62+.38*Math.max(0,x*C_L[0]+y*C_L[1]+z*C_L[2]);
    const xf=x*ra-y*rb,yf=x*rb+y*ra,u=xf*c1-z*s1,z1=xf*s1+z*c1,w=yf*c2+z1*s2,z2=-yf*s2+z1*c2;
    let f=false;
    if(z2>.15){
     for(const ex of[-.34,.34]){const eu=ex+St.eyeShift[0],ev=.26+St.eyeShift[1];
      if(St.eyeMode==='happy'){const rr=Math.hypot(u-eu,w-ev+.06);if(rr>.08&&rr<.18&&w>ev-.05)f=true}
+     else if(St.eyeMode==='spiral'){const q=(u-eu)**2/.026+(w-ev)**2/.06;if(q<1){f=true;const e=ex<0?0:1,dq=(u-eu-.07*Math.cos(t/140))**2/.026+(w-ev-.12*Math.sin(t/140))**2/.06;if(dq<sp[e][0])sp[e]=[dq,out.length]}}
+     else if(St.eyeMode==='angry'){const sg=ex<0?1:-1;if((u-eu)**2/.0144+(w-ev)**2/(.034*eyeR*eyeR)<1&&(w-ev)<.06-.9*sg*(u-eu))f=true}
      else if((u-eu)**2/(.0144*St.eyeW*St.eyeW)+(w-ev)**2/(.04*eyeR*eyeR*St.eyeW*St.eyeW)<1)f=true}
     const m=St.mouth;
     if(m==='smile'){const rr=Math.hypot(u,w-.12);if(rr>.44&&rr<.6&&w<.02&&Math.abs(u)<.5)f=true}
@@ -1295,17 +1357,18 @@ function chipLoop(t){
     else if(m==='yawn'){if(u*u/.05+(w+.33)**2/(.004+.1*St.open*St.open)<1)f=true}
     else if(m==='laugh'){if(w<-.06&&u*u/.15+(w+.06)**2/(.03+.13*St.open)<1)f=true}
     else if(m==='talk'){if(u*u/.11+(w+.3)**2/(.004+.035*St.open)<1)f=true}
+    else if(m==='frown'){const rr=Math.hypot(u,w+.92);if(rr>.47&&rr<.61&&w>-.6&&Math.abs(u)<.45)f=true}
    }
    let c=f?' ':C_RAMP[Math.max(1,Math.round(br*(C_RAMP.length-1)))];
    if(St.appear<1&&Math.random()>St.appear)c=Math.random()<.5?C_NOISE[Math.random()*C_NOISE.length|0]:' ';
-   out+=c;
+   out.push(c);
   }
-  out+='\n';
+  out.push('\n');
  }
- cface.textContent=out;
+ if(sp[0][1]>=0||sp[1][1]>=0){for(const [q,k] of sp)if(k>=0)out[k]='\x01';cface.innerHTML=out.join('').replace(/\x01/g,'<b class="csp">@</b>')}else cface.textContent=out.join('');
  const sh=St.shake?[(Math.random()-.5)*St.shake*2,(Math.random()-.5)*St.shake*2]:[0,0];
  cface.style.transform=`translate(${sh[0]}px,${sh[1]+St.bob}px)`;
- cst.style.transform=`translate(${St.wobble?(Math.random()-.5)*St.wobble:0}px,0) scale(${mv.sx},${mv.sy})`;
+ cst.style.transformOrigin=mv.o||'';cst.style.transform=`translate(${St.wobble?(Math.random()-.5)*St.wobble:0}px,0) scale(${mv.sx},${mv.sy})`;
  if(cbal.classList.contains('show'))cmBalloon();
 }
 
