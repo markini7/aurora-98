@@ -894,7 +894,6 @@ function snd(type){
  else if(type==='note'){tone(880,.09,0,.04,'sine');tone(1320,.14,.09,.04,'sine')}
  else if(type==='tick'){tone(1046,.07,0,.018,'sine');tone(1568,.09,.05,.012,'sine')}
  else if(type==='chime'){[523,659,784,1047].forEach((f,i)=>tone(f,1.1-i*.15,i*.13,.035,'sine'))}
- else if(type==='disk'){for(let i=0;i<6;i++){const b=AC.createBuffer(1,600,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<600;k++)d[k]=(Math.random()*2-1)*(1-k/600);const n=AC.createBufferSource(),g=AC.createGain();n.buffer=b;g.gain.value=.05;n.connect(g).connect(AC.destination);n.start(t+i*.06+Math.random()*.04)}}
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const waitKey=()=>new Promise(r=>{const f=e=>{removeEventListener('keydown',f);boot.removeEventListener('pointerdown',f);r()};addEventListener('keydown',f);boot.addEventListener('pointerdown',f)});
@@ -914,7 +913,7 @@ async function runBoot(){
  // 0. botón de encendido
  stage('pw');const led=$('.pwled');led.classList.remove('on');
  await new Promise(r=>{$('.pwbtn').onclick=r});
- led.classList.add('on');snd('disk');await wait(700);
+ led.classList.add('on');await wait(700);
  // 1. BIOS
  const bios=$('#bios');bios.innerHTML='';stage('bios');await wait(500);snd('post');
  await typeLines(bios,['<b>Aurora BIOS v4.51</b>  Copyright (C) 1984-97','Procesador a 233 MHz','',
@@ -929,7 +928,7 @@ async function runBoot(){
  const steps=['Estructura de carpetas','Tabla de asignación de archivos','Sistema de archivos','Superficie del disco'];
  sd.innerHTML=`<div class="term" style="color:#fff">Aurora 98 no se cerró correctamente.\nScanDisk revisará los discos en busca de errores.\n\nPara no volver a ver este mensaje, apague siempre el equipo\ncon la opción «Apagar el sistema» del menú Inicio.</div>
  <div class="sdbox" style="top:66%"><div class="sdin"><div class="sdh">ScanDisk está revisando la unidad C:</div>${steps.map((x,i)=>`<div class="sdrow"><i id="sd${i}"> </i>${x}</div>`).join('')}<div class="sdbar"><span id="sdp"></span></div></div></div>`;
- for(let i=0;i<steps.length;i++){$('#sd'+i).textContent='»';const n=i===3?40:14;for(let k=0;k<n;k++){$('#sdp').style.width=((i+k/n)/steps.length*100)+'%';if(k%5===0)snd('disk');await wait(i===3?70:60)}$('#sd'+i).textContent='√'}
+ for(let i=0;i<steps.length;i++){$('#sd'+i).textContent='»';const n=i===3?40:14;for(let k=0;k<n;k++){$('#sdp').style.width=((i+k/n)/steps.length*100)+'%';await wait(i===3?70:60)}$('#sd'+i).textContent='√'}
  $('#sdp').style.width='100%';await wait(700);
  // 3. logo
  stage('lg');$('.lgc').innerHTML=svg('logo',84)+'<div class="lgt">Aurora<small>98</small></div><div class="lgs">Iniciando...</div>';
