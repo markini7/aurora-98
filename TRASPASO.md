@@ -75,6 +75,12 @@ Resumen de la historia:
 - Chip en forma normal: `chip.exe` en el escritorio y en `C:\Mis descargas`; se instala, aparece, sigue el puntero, mira
   las ventanas y lo que escribes, se ríe si pierdes al Buscaminas, animaciones en reposo, se puede arrastrar.
   Su saludo es "¡Hola! Soy Chip, tu compañero." (sin nombre: no sabe quién es Julián hasta el segundo fragmento).
+- Chip va suelto por la pantalla, sin recuadro (solo un halo oscuro para que el verde se lea). Se mueve como una bola:
+  rueda por la barra de tareas girando, da dos o tres botes, se sube encima de la ventana activa (si la mueves se lo
+  lleva; si la cierras, minimizas o maximizas, se cae), se cae por el borde y se queda mareado, y se asoma por detrás de
+  la ventana activa enseñando solo los ojos (si lo tocas se asusta y se esconde). Si no tocas nada, vuelve a la barra,
+  bosteza, se duerme y ronca. Sonidos suaves al rodar, botar y caer. Habla con voz de peluche. Mientras esconde una mina
+  del Buscaminas no se mueve. El código está en el bloque «Chip: movimiento libre» (`CM`, `cmStep`, `cmThink`).
 - `?saltar` al final de la dirección se salta el arranque. Apagar o reiniciar vuelve al botón de encendido.
 - Valores provisionales al principio del bloque de arranque del código: `OWNER`, `STOP_DATE`, `STOP_TIME`, `PASS_HASH`, `PASS_HINT`.
 - El escritorio y sus archivos siguen siendo los de la demo (Mis documentos, ideas.txt, etc.).
