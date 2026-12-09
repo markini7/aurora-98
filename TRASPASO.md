@@ -86,8 +86,11 @@ Resumen de la historia:
   se enfada (ojos y boca de enfado, gruñido) y se aparta rodando. Si lo lanzas contra un lado, rebota. Si cae desde muy alto se queda del revés hasta que lo tocas. Con el ratón quieto encima, o el dedo
   apoyado, cierra los ojos contento y ronronea. Se ríe con sonido al perder al Buscaminas.
 - En pantallas bajas (móvil) Chip es más pequeño, en proporción a la altura de la pantalla (`cmSize`).
-- Gestos pendientes (por tandas): convertirse en pincel al abrir el Dibujo (ojo: no debe chocar con el código oculto
-  del Dibujo) y en reloj de arena al esperar algo; aplaudir botando al ganar al Buscaminas; malabares con sus letras.
+- Transformaciones: Chip puede deshacerse en letras y rehacerse en otra forma de letras (`C_ART`, `chipMorph`). Al abrir
+  el Dibujo (la primera vez siempre, luego a veces) se convierte en pincel, pinta un dibujito verde en la esquina del
+  lienzo (carita, sol, corazón, casita o flor) y vuelve a ser bola. Si el Dibujo tiene un archivo especial (el futuro
+  código oculto), habrá que evitar que pinte ahí.
+- Gestos pendientes (por tandas): reloj de arena al esperar algo (falta decidir cuándo); aplaudir botando al ganar al Buscaminas; malabares con sus letras.
 - `?saltar` al final de la dirección se salta el arranque. Apagar o reiniciar vuelve al botón de encendido.
 - Valores provisionales al principio del bloque de arranque del código: `OWNER`, `STOP_DATE`, `STOP_TIME`, `PASS_HASH`, `PASS_HINT`.
 - El escritorio y sus archivos siguen siendo los de la demo (Mis documentos, ideas.txt, etc.).
