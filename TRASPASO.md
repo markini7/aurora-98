@@ -93,6 +93,10 @@ Resumen de la historia:
   el Dibujo (la primera vez siempre, luego a veces) se convierte en pincel (escribe con el mango hacia el jugador), pinta un dibujito verde en la esquina del
   lienzo (carita, sol, corazón, casita o flor) y vuelve a ser bola. Si el Dibujo tiene un archivo especial (el futuro
   código oculto), habrá que evitar que pinte ahí.
+- Gestos nuevos (banco de ideas en `IDEAS-CHIP.md`): **guiño** (tras saludar y tras la broma del Buscaminas; a veces en
+  reposo), **ojos en blanco** (si pierdes al Buscaminas dos veces seguidas o cierras una ventana nada más abrirla; como mucho
+  cada 25 s) y **estornudo** (en reposo, raro, y a veces al abrir la Papelera, "por el polvo"). El reposo se sortea con pesos
+  y descansos en `C_IDLE`. Con `?gestos` (o `?prueba`) en la dirección sale un panel arriba a la derecha para lanzarlos.
 - Gestos pendientes (por tandas): reloj de arena al esperar algo (falta decidir cuándo); aplaudir botando al ganar al Buscaminas; malabares con sus letras.
 - `?saltar` al final de la dirección se salta el arranque. Apagar o reiniciar vuelve al botón de encendido.
 - Valores provisionales al principio del bloque de arranque del código: `OWNER`, `STOP_DATE`, `STOP_TIME`, `PASS_HASH`, `PASS_HINT`.

@@ -211,6 +211,10 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
 #chip .cst pre{transition:color .8s,text-shadow .8s}#chip.sick .cst pre{color:#1f9a40;text-shadow:0 0 2px #1f9a40}
 .cbal.dn{bottom:auto;top:calc(100% - 6px)}.cbal.dn::after{bottom:auto;top:-9px;border-top:0;border-bottom:9px solid #ffffe1;filter:drop-shadow(0 -1px 0 #000)}
 .cbal::after{content:"";position:absolute;left:var(--tl,146px);bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#ffffe1;filter:drop-shadow(0 1px 0 #000)}
+.cfly{position:absolute;font:bold 11px "Courier New",monospace;color:#39ff6a;text-shadow:0 0 3px #39ff6a;pointer-events:none;z-index:2;animation:cfly var(--d,1s) linear forwards}
+@keyframes cfly{0%{opacity:1;transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.2,.7,.5,1)}35%{opacity:1;transform:translate(calc(var(--dx)*.45),var(--up)) rotate(calc(var(--r)*.4));animation-timing-function:cubic-bezier(.5,0,.8,.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+#gpanel{position:fixed;top:6px;right:6px;z-index:2147483647;background:#c0c0c0;padding:4px;display:flex;gap:4px;font:12px Tahoma,sans-serif;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+#gpanel button{font:inherit;padding:4px 8px}
 .cpt{position:absolute;font:bold 15px "Courier New",monospace;color:#39ff6a;text-shadow:0 0 4px #39ff6a;pointer-events:none;animation:cup 1.8s ease-out forwards;z-index:2}
 @keyframes cup{from{opacity:1;transform:translate(0,0)}to{opacity:0;transform:translate(var(--dx),-55px)}}
 .inst{padding:12px}
@@ -335,6 +339,7 @@ function toggleMax(w){
  place(w);w.onresize&&w.onresize();
 }
 function close(w){
+ if(!w.o.dialog&&performance.now()-w.t0<1500&&typeof chipEvent==='function')chipEvent('quickclose',w);
  w.onclose&&w.onclose();w.el.remove();w.btn&&w.btn.remove();
  wins.splice(wins.indexOf(w),1);refocus();
 }
@@ -349,7 +354,7 @@ function makeWin(o){
  const el=document.createElement('div');el.className='win rz';
  el.innerHTML=`<div class="tb">${o.icon?svg(o.icon,16):''}<span class="tt"></span>${o.dialog?'':`<button class="tbb mn rz" aria-label="Minimizar">${GL.min}</button><button class="tbb mx rz" aria-label="Maximizar">${GL.max}</button>`}<button class="tbb cl rz" aria-label="Cerrar">${GL.cl}</button></div>${o.menu?'<div class="mb"></div>':''}<div class="wb"></div>${o.resize?'<div class="grip"></div>':''}`;
  scr.appendChild(el);
- const w={el,o,min:false,max:false,x:0,y:0,w:o.w,h:o.h||0,z:0};
+ const w={el,o,min:false,max:false,x:0,y:0,w:o.w,h:o.h||0,z:0,t0:performance.now()};
  w.setTitle=t=>{el.querySelector('.tt').textContent=t;if(w.btn)w.btn.querySelector('span').textContent=t};
  if(!o.dialog){
   const b=document.createElement('button');b.className='tbtn rz';b.innerHTML=(o.icon?svg(o.icon,16):'')+'<span></span>';
@@ -1034,6 +1039,15 @@ document.addEventListener('pointermove',e=>cInput(e.clientX,e.clientY),true);
 document.addEventListener('pointerdown',e=>cInput(e.clientX,e.clientY),true);
 document.addEventListener('input',e=>{if(!chipOn)return;if(e.target.matches('textarea,input')){cKeyEl=e.target;cKeyT=cLast=performance.now();if(cAct&&cAct.name==='sleep')chipPlay('wake')}},true);
 function cSpark(txt,x,y,dx){const s=document.createElement('span');s.className='cpt';s.textContent=txt;s.style.left=(75+(x*1.5-75)*CK)+'px';s.style.top=(CBY+(y*1.46-73)*CK)+'px';s.style.setProperty('--dx',(dx||0)+'px');chipEl.appendChild(s);setTimeout(()=>s.remove(),1900)}
+function cBurst(){
+ const L='atchisATCHIS*.:+';
+ for(let k=0;k<9;k++){const s=document.createElement('span');s.className='cfly';s.textContent=L[Math.random()*L.length|0];
+  const sd=k%2?1:-1,sp=(45+Math.random()*70)*CK;
+  s.style.left=(75-4)+'px';s.style.top=(CBY+20*CK)+'px';
+  s.style.setProperty('--dx',(sd*sp)+'px');s.style.setProperty('--up',(-(18+Math.random()*34)*CK)+'px');s.style.setProperty('--dy',((25+Math.random()*30)*CK)+'px');
+  s.style.setProperty('--r',((Math.random()-.5)*720)+'deg');s.style.setProperty('--d',(.9+Math.random()*.6)+'s');
+  chipEl.appendChild(s);setTimeout(()=>s.remove(),1700)}
+}
 function chipSay(t,ms){clearInterval(cTyping);cbal.classList.add('show');let k=0;cbal.textContent='';cTyping=setInterval(()=>{cbal.textContent=t.slice(0,++k);chipVoice(t,k-1);if(k>=t.length)clearInterval(cTyping)},35);clearTimeout(chipSay.h);chipSay.h=setTimeout(()=>cbal.classList.remove('show'),ms||Math.max(3000,t.length*35+2200));chipPlay('talk');cAct.dur=t.length*35+500}
 function cHush(){clearInterval(cTyping);cbal.classList.remove('show')}
 const CA={
@@ -1053,12 +1067,49 @@ const CA={
  dizzy:{dur:1700,f(S,p,e){const k=1-p*.7;S.look=[.3*Math.cos(e/105)*k,.22*Math.sin(e/105)*k];S.eyeMode='spiral';S.mouth='o';const n=e/420|0;if(n!==this.n&&n<3){this.n=n;cSpark('*',30+Math.random()*40,14,(Math.random()-.5)*30)}}},
  boop:{dur:320,f(S,p){S.eye=.15+.85*p;S.blink=0;S.mouth='o'}},
  angry:{dur:2600,f(S,p,e){S.eyeMode='angry';S.mouth='frown';S.shake=e<260?2:0}},
+  // GUIÑO: un ojo se cierra en arco, la cabeza se ladea hacia ese lado y la sonrisa se mantiene
+ wink:{dur:950,f(S,p,e){
+  const side=this.side||(this.side=Math.random()<.5?-1:1);
+  const c=e<110?e/110:e<560?1:e<700?1-(e-560)/140:0;
+  S.wink=c;S.winkSide=side;S.blink=0;S.mouth='smile';
+  S.tilt=-side*.16*cBump(Math.min(1,e/800));S.look=[side*.08*cBump(Math.min(1,e/800)),-.04];
+  if(!this.s&&e>60){this.s=1;chipSyl(600,'i',.07,0,.26,1.22)}}},
+ // OJOS EN BLANCO: párpados a media asta, los ojos dan una vuelta por arriba, la cabeza acompaña y resopla
+ eyeroll:{dur:2300,f(S,p,e){
+  const side=this.side||(this.side=Math.random()<.5?-1:1);
+  S.blink=0;S.mouth=e<1850?'flat':'small';S.slow=0;
+  const lid=e<250?e/250:e<1900?1:Math.max(0,1-(e-1900)/350);S.eye=1-.42*lid;
+  if(e<350)S.eyeShift=[0,0];
+  else if(e<1450){const a=(e-350)/1100,th=Math.PI*(1-a);S.eyeShift=[side*.075*Math.cos(th),.1*Math.sin(th)+.02*cBump(a)];S.look=[side*.12*Math.cos(th),-.22*Math.sin(th)]}
+  else{const k=Math.max(0,1-(e-1450)/450);S.eyeShift=[-side*.075*k,0];S.look=[-side*.1*k,.08*cBump((e-1450)/850)]}
+  if(e>1500&&e<1900)S.tilt=side*.08*cBump((e-1500)/400);
+  if(!this.s&&e>1480){this.s=1;chipSyl(300,'u',.5,0,.2,.72)}}},
+ // ESTORNUDO: aaa... aaaa... (la cabeza va hacia atrás) ¡CHÍS! (golpe hacia delante, letras volando) y se recompone avergonzado
+ sneeze:{dur:3300,f(S,p,e){
+  S.blink=0;
+  if(e<1250){                       // preparación: dos tomas de aire
+   const a1=Math.min(1,e/450),a2=e<550?0:Math.min(1,(e-550)/650),q=.45*a1+.55*a2;
+   S.look=[0,-.42*q-.03*Math.sin(e/70)*a2];S.eye=1-.72*q;S.mouth='yawn';S.open=.25+.5*q;S.sy=1+.06*q;S.sx=1-.03*q;
+   if(!this.a){this.a=1;chipSyl(330,'a',.3,0,.3,1.12)}
+   if(!this.b&&e>550){this.b=1;chipSyl(380,'a',.42,0,.34,1.18)}
+   if(e>1050){S.wobble=1.5}
+  }else if(e<1520){                 // el golpe
+   const k=(e-1250)/270;S.look=[0,.38];S.eye=.06;S.mouth='o';S.sx=1.13-.1*k;S.sy=.86+.1*k;S.shake=3*(1-k);
+   if(!this.c){this.c=1;cmS('sneeze');chipSyl(560,'i',.12,.03,.5,.78);cSpark('¡ATCHÍS!',18,6,0);cBurst()}
+  }else{                            // recuperación: se sacude, sorbe y sonríe con vergüenza
+   const r=e-1520;
+   S.look=r<500?[.14*Math.sin(r/55)*(1-r/500),.2*(1-r/500)]:[.18,.22];S.eye=r<500?.55:1;S.mouth=r<900?'small':'smile';
+   if(r<500)S.wobble=2*(1-r/500);
+   if(r>500&&r<1200){S.blink=1}
+   if(!this.d&&r>650){this.d=1;cmS('sniff')}
+   if(!this.f&&r>1050){this.f=1;cmS('sniff')}
+  }}},
  lookAt:{dur:2600,f(S){if(cLook&&cLook.isConnected){const r=cLook.getBoundingClientRect();S.target=[r.left+r.width/2,r.top+r.height/2]}}}
 };
 function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush();if(n==='laugh')chipLaugh()}
 function chipShow(){
  if(chipOn)return;chipOn=chipInstalled=true;chipEl.classList.add('on');cmInit();
- chipPlay('appear');setTimeout(()=>chipSay('¡Hola! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?'),1800);
+ chipPlay('appear');setTimeout(()=>{chipSay('¡Hola! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?');const d=cAct.dur;setTimeout(()=>chipOn&&!cAct&&chipPlay('wink'),d+250)},1800);
  cNextIdle=performance.now()+9000;if(!cRaf)cRaf=requestAnimationFrame(chipLoop);
 }
 function chipHide(){chipOn=false;chipEl.classList.remove('on');cHush();cmRumble(0);cmScratch(0);cancelAnimationFrame(cRaf);cRaf=0}
@@ -1076,7 +1127,14 @@ function chipEvent(type,w){
  if(type==='open'&&w.el){cLook=w.el;chipPlay('lookAt');
   const t={notepad:'Parece que vas a escribir algo.',mines:'¡Buscaminas! Ten cuidado dónde pinchas.',calc:'¿Hacemos cuentas?',paint:'¡Me encanta dibujar!'}[w.app];
   if(t&&Math.random()<.5)setTimeout(()=>{if(chipOn&&(!cAct||cAct.name==='lookAt'))chipSay(t)},900)}
- if(type==='boom'){chipPlay('laugh');setTimeout(()=>chipOn&&chipSay('¡Bum! Je, je. Otra vez será.'),1900)}
+ if(type==='boom'){
+  const t=performance.now(),again=t-(CM.lastBoom||-1e9)<45000;CM.lastBoom=t;
+  if(again&&t-(CM.lastRoll||-1e9)>25000){CM.lastRoll=t;chipPlay('eyeroll');setTimeout(()=>chipOn&&chipSay('¿Otra vez? Empieza por una esquina...'),2300);return}
+  chipPlay('laugh');setTimeout(()=>{if(!chipOn)return;chipSay('¡Bum! Je, je. Otra vez será.');const d=cAct.dur;setTimeout(()=>chipOn&&!cAct&&chipPlay('wink'),d+200)},1900)}
+ // cerrar una ventana nada más abrirla
+ if(type==='quickclose'){const t=performance.now();if(t-(CM.lastRoll||-1e9)>25000&&(!cAct||cAct.soft||cAct.name==='lookAt')){CM.lastRoll=t;chipPlay('eyeroll')}}
+ // la Papelera tiene polvo: a veces estornuda
+ if(type==='open'&&w.app==='bin'&&Math.random()<.35&&performance.now()-(cIdleLast.sneeze||-1e9)>60000){cIdleLast.sneeze=performance.now();setTimeout(()=>chipOn&&chipPlay('sneeze'),700);return}
 }
 // arrastrar a Chip: al soltarlo cae (o sale lanzado si lo sueltas en marcha); un toque sin arrastrar le hace hablar
 cst.addEventListener('pointerdown',e=>{
@@ -1230,6 +1288,8 @@ function cmS(type,k){
  if(type==='boing'){const f=230+k*90;tone('sine',f,f*2.2,.2,.045);tone('triangle',f/2,f*1.1,.16,.018)}
  else if(type==='thud'){const v=Math.min(.085,k/9500);if(v<.008)return;tone('sine',150,48,.16,v);noise(.04,900,v*.5)}
  else if(type==='pop'){tone('sine',520,820,.09,.03)}
+ else if(type==='sneeze'){noise(.22,6500,.07,0,.004);noise(.12,1800,.05,.02,.01)}
+ else if(type==='sniff'){noise(.16,2600,.025,0,.12)}
  else if(type==='morph'){(k>0?[660,880,1320]:[1320,880,660]).forEach((f,i)=>tone('sine',f,f*1.01,.12,.022,i*.07))}
  else if(type==='snore'){noise(1.1,420,.02,0,.7);
   const o=a.createOscillator(),g=a.createGain(),m=a.createGain();o.type='triangle';o.frequency.setValueAtTime(96,t+1.25);o.frequency.linearRampToValueAtTime(82,t+2.05);
@@ -1458,7 +1518,7 @@ function cmThink(t,idle){
  if(!chipOn||CM.flip||CM.lie||CM.pet)return;
  if(CM.busy||CM.mode!=='rest'||t<CM.next)return;
  if(HS.on&&HS.pos.chip&&!HS.pos.chip.found)return; // está sentado encima de una mina
- if(cAct&&['sleep','yawn','appear','wake','surprised','laugh','talk','dizzy','angry'].includes(cAct.name))return;
+ if(cAct&&['sleep','yawn','appear','wake','surprised','laugh','talk','dizzy','angry','wink','eyeroll','sneeze'].includes(cAct.name))return;
  if(cbal.classList.contains('show'))return;
  const w=cmActive(),onBar=!CM.surf||CM.surf.k==='bar';
  if(idle>36000){if(!onBar)cmStart('down');return}
@@ -1476,12 +1536,20 @@ function cmBalloon(){
  const bw=230,bl=CM.x-CBX,L=cmClamp(-80,4-bl,W-4-bw-bl);cbal.style.left=L+'px';cbal.style.setProperty('--tl',cmClamp(CBX-L-9,10,bw-28)+'px');
  cbal.classList.toggle('dn',CM.y-CR-cbal.offsetHeight-14<0);
 }
-function chipIdlePick(){return ['lookAround','whistle','knock','lookAround','talk'][Math.random()*5|0]}
+// sorteo en reposo: [gesto, peso, descanso mínimo en ms antes de poder repetirse]
+const C_IDLE=[['lookAround',2,0],['whistle',1,0],['knock',1,0],['talk',1,0],['wink',.5,60000],['sneeze',.3,180000]];
+const cIdleLast={};
+function chipIdlePick(){
+ const t=performance.now(),o=C_IDLE.filter(([n,,cd])=>!(t-(cIdleLast[n]||-1e9)<cd));
+ let r=Math.random()*o.reduce((a,b)=>a+b[1],0);
+ for(const [n,w] of o){if((r-=w)<=0){cIdleLast[n]=t;return n}}
+ return 'lookAround';
+}
 let cT0=0;
 function chipLoop(t){
  cRaf=requestAnimationFrame(chipLoop);if(!chipOn)return;
  const dt=Math.min(.05,Math.max(0,(t-(cT0||t))/1000));cT0=t;cmSize();const mv=cmStep(dt,t);
- const St={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,eyeMode:'',blink:1,mouth:'smile',open:0,sx:1,sy:1,scale:1,shake:0,wobble:0,bob:0,appear:1};
+ const St={look:null,target:null,eye:1,eyeW:1,eyeShift:[0,0],slow:0,eyeMode:'',blink:1,tilt:0,wink:0,winkSide:1,mouth:'smile',open:0,sx:1,sy:1,scale:1,shake:0,wobble:0,bob:0,appear:1};
  if(cAct){const e=t-cAct.t0,p=Math.min(1,e/cAct.dur);cAct.f(St,p,e);if(p>=1){const en=cAct.end;cAct=null;en&&en()}}
  const idle=t-cLast;
  cmFace(St,t);
@@ -1504,7 +1572,7 @@ function chipLoop(t){
  const kk=St.slow?.05:.12;cYaw+=(ta-cYaw)*kk;cPitch+=(tb-cPitch)*kk;
  if(t>cNextBlink){cBlinkT=t;cNextBlink=t+2000+Math.random()*4000}
  const bt=(t-cBlinkT)/160,bl=St.blink&&bt<1?Math.abs(1-2*bt)*.9+.1:1,eyeR=Math.max(.06,St.eye*bl);
- const c1=Math.cos(cYaw),s1=Math.sin(cYaw),c2=Math.cos(cPitch),s2=Math.sin(cPitch),R=C_R0*St.scale,ra=Math.cos(CM.ang),rb=Math.sin(CM.ang);
+ const c1=Math.cos(cYaw),s1=Math.sin(cYaw),c2=Math.cos(cPitch),s2=Math.sin(cPitch),R=C_R0*St.scale,ra=Math.cos(CM.ang+St.tilt),rb=Math.sin(CM.ang+St.tilt);
  const out=[],sp=[[9,-1],[9,-1]];
  for(let j=0;j<C_ROWS;j++){
   for(let i=0;i<C_COLS;i++){
@@ -1514,8 +1582,10 @@ function chipLoop(t){
    const xf=x*ra-y*rb,yf=x*rb+y*ra,u=xf*c1-z*s1,z1=xf*s1+z*c1,w=yf*c2+z1*s2,z2=-yf*s2+z1*c2;
    let f=false;
    if(z2>.15){
-    for(const ex of[-.34,.34]){const eu=ex+St.eyeShift[0],ev=.26+St.eyeShift[1];
-     if(St.eyeMode==='happy'){const rr=Math.hypot(u-eu,w-ev+.06);if(rr>.08&&rr<.18&&w>ev-.05)f=true}
+    for(const ex of[-.34,.34]){const eu=ex+St.eyeShift[0],ev=.26+St.eyeShift[1],wk=(ex<0?-1:1)===St.winkSide?St.wink:0;
+     if(wk>.62){const rr=Math.hypot(u-eu,w-ev+.07);if(rr>.065&&rr<.17&&w>ev-.07)f=true}
+     else if(wk>0&&!St.eyeMode){const r2=Math.max(.06,eyeR*(1-wk*1.25));if((u-eu)**2/.0144+(w-ev)**2/(.04*r2*r2)<1)f=true}
+     else if(St.eyeMode==='happy'){const rr=Math.hypot(u-eu,w-ev+.06);if(rr>.08&&rr<.18&&w>ev-.05)f=true}
      else if(St.eyeMode==='spiral'){const q=(u-eu)**2/.026+(w-ev)**2/.06;if(q<1){f=true;const e=ex<0?0:1,dq=(u-eu-.07*Math.cos(t/140))**2/.026+(w-ev-.12*Math.sin(t/140))**2/.06;if(dq<sp[e][0])sp[e]=[dq,out.length]}}
      else if(St.eyeMode==='angry'){const sg=ex<0?1:-1;if((u-eu)**2/.0144+(w-ev)**2/(.034*eyeR*eyeR)<1&&(w-ev)<.06-.9*sg*(u-eu))f=true}
      else if((u-eu)**2/(.0144*St.eyeW*St.eyeW)+(w-ev)**2/(.04*eyeR*eyeR*St.eyeW*St.eyeW)<1)f=true}
@@ -1526,6 +1596,7 @@ function chipLoop(t){
     else if(m==='yawn'){if(u*u/.05+(w+.33)**2/(.004+.1*St.open*St.open)<1)f=true}
     else if(m==='laugh'){if(w<-.06&&u*u/.15+(w+.06)**2/(.03+.13*St.open)<1)f=true}
     else if(m==='talk'){if(u*u/.11+(w+.3)**2/(.004+.035*St.open)<1)f=true}
+    else if(m==='flat'){if(Math.abs(w+.36)<.055&&Math.abs(u)<.3)f=true}
     else if(m==='frown'){const rr=Math.hypot(u,w+.92);if(rr>.47&&rr<.61&&w>-.6&&Math.abs(u)<.45)f=true}
    }
    let c=f?' ':C_RAMP[Math.max(1,Math.round(br*(C_RAMP.length-1)))];
@@ -1611,6 +1682,9 @@ function hmFound(id,m){
   fragment('Buscaminas');
  },500)}
 }
+if(/[?&](prueba|gestos)\b/.test(location.search)){const g=document.createElement('div');g.id='gpanel';
+ g.innerHTML='<button data-g="wink">Guiño</button><button data-g="eyeroll">Ojos en blanco</button><button data-g="sneeze">Estornudo</button>';
+ g.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;if(!chipOn)chipInstall();else{cHush();chipPlay(b.dataset.g)}};document.body.appendChild(g)}
 if(/[?&]prueba\b/.test(location.search))window.__prueba={wins,HS,openApp,GOM,C_DOODLES,C_SH,c3tip,chipMorph,cmPaintShow,idle:ms=>{cLast=performance.now()-ms},CM,cmStart,cmPeekable,cmClimbable,chipPlay};
 
 addEventListener('resize',fit);
