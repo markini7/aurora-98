@@ -113,19 +113,20 @@ SH.push({name:'Chip (referencia)',d:'La bola de siempre, para comparar.',
 
 // pincel: mango, virola de metal con aros y pelo en forma de gota
 function brushSd(x,y,z){
- const handle=sdRCone(x,y,z,.98,.13,.36,.17);
- const fer=sdCyl(x,y,z,.2,.17,.27+.014*Math.cos(y*55));
- const bristle=smin(sdRCone(x,y,z,.04,.29,-.95,.03),sdEll(x,y+.24,z,.33,.34,.33),.1);
+ // mango largo y fino que engorda un poco hacia el anillo; cabeza pequeña
+ const handle=smin(sdRCone(x,y,z,1.22,.12,.4,.13),sdRCone(x,y,z,.4,.13,-.02,.19),.08);
+ const fer=sdCyl(x,y,z,-.15,.13,.2+.012*Math.cos(y*55));
+ const bristle=smin(sdRCone(x,y,z,-.26,.2,-1.2,.03),sdEll(x,y+.5,z,.24,.27,.24),.08);
  return Math.min(handle,fer,bristle);
 }
-SH.push({name:'Pincel derecho',zoom:1.3,d:'Mango, anillo de metal y pelo en gota. Los ojos van en el anillo.',
+SH.push({name:'Pincel derecho',zoom:1.32,d:'Mango, anillo de metal y pelo en gota. Los ojos van en el anillo.',
  pose:t=>({yaw:.5*Math.sin(t/1.4),pitch:-.15,roll:0}),
  sd:brushSd,
- eyes:()=>[{p:[-.1,.21,.25],n:[-.37,0,.93],rx:.06,ry:.1},{p:[.1,.21,.25],n:[.37,0,.93],rx:.06,ry:.1}]});
-SH.push({name:'Pincel pintando',zoom:1.3,d:'Inclinado y moviéndose como si diera pinceladas.',
- pose:t=>({yaw:.35*Math.sin(t/1.4),pitch:-.2,roll:-.55+.3*Math.sin(t*3)}),
+ eyes:()=>[{p:[-.075,-.14,.19],n:[-.37,0,.93],rx:.06,ry:.1},{p:[.075,-.14,.19],n:[.37,0,.93],rx:.06,ry:.1}]});
+SH.push({name:'Pincel pintando',zoom:1.32,d:'Escribiendo: la punta en la hoja y el mango hacia ti, moviéndose como si diera pinceladas.',
+ pose:t=>({yaw:.25*Math.sin(t*2.2),pitch:.65+.08*Math.sin(t*4.4),roll:-.3+.28*Math.sin(t*2.2)}),
  sd:brushSd,
- eyes:()=>[{p:[-.1,.21,.25],n:[-.37,0,.93],rx:.06,ry:.1},{p:[.1,.21,.25],n:[.37,0,.93],rx:.06,ry:.1}]});
+ eyes:()=>[{p:[-.075,-.14,.19],n:[-.37,0,.93],rx:.06,ry:.1},{p:[.075,-.14,.19],n:[.37,0,.93],rx:.06,ry:.1}]});
 
 // reloj de arena: tapas, columnas, cristal y arena que cae
 const HG={T:6,flip:.9};
