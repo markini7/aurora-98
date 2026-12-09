@@ -895,6 +895,24 @@ function snd(type){
  else if(type==='tick'){tone(1046,.07,0,.018,'sine');tone(1568,.09,.05,.012,'sine')}
  else if(type==='chime'){[523,659,784,1047].forEach((f,i)=>tone(f,1.1-i*.15,i*.13,.035,'sine'))}
 }
+// voz de Chip: balbuceo "peluche" (una sílaba suave por letra, según la vocal)
+const VOW={a:[800,1200],e:[420,1900],i:[300,2300],o:[480,820],u:[330,700]};
+let cvLast='a',cvT=0;
+function chipVoice(txt,i){
+ const c=txt[i].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!/[a-z0-9]/.test(c))return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}
+ const t=AC.currentTime;if(t-cvT<.05)return;cvT=t;
+ const v='aeiou'.includes(c)?c:cvLast;if('aeiou'.includes(c))cvLast=c;
+ const ab=txt.lastIndexOf('¿',i),ce=txt.indexOf('?',i),q=ab>-1&&ab>txt.lastIndexOf('?',i-1)&&ce>-1&&ce-i<6;
+ let f=330*Math.pow(2,(((c.charCodeAt(0)*5)%5)-2+(q?4:0))/12);
+ const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter(),mix=AC.createGain(),dry=AC.createGain(),d=.07;
+ o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.04,t+d*.8);
+ lp.type='lowpass';lp.frequency.value=2600;
+ VOW[v].forEach((fr,k)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*1.1;bp.Q.value=k?7:5;o.connect(bp).connect(mix)});
+ dry.gain.value=.12;o.connect(dry).connect(mix);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.006);g.gain.setValueAtTime(.5,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
+ mix.connect(lp).connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const waitKey=()=>new Promise(r=>{const f=e=>{removeEventListener('keydown',f);boot.removeEventListener('pointerdown',f);r()};addEventListener('keydown',f);boot.addEventListener('pointerdown',f)});
 function stage(id){boot.querySelectorAll(':scope>div').forEach(d=>d.classList.toggle('on',d.id===id))}
@@ -999,7 +1017,7 @@ document.addEventListener('pointermove',e=>cInput(e.clientX,e.clientY),true);
 document.addEventListener('pointerdown',e=>cInput(e.clientX,e.clientY),true);
 document.addEventListener('input',e=>{if(!chipOn)return;if(e.target.matches('textarea,input')){cKeyEl=e.target;cKeyT=cLast=performance.now();if(cAct&&cAct.name==='sleep')chipPlay('wake')}},true);
 function cSpark(txt,x,y,dx){const s=document.createElement('span');s.className='cpt';s.textContent=txt;s.style.left=x+'%';s.style.top=y+'%';s.style.setProperty('--dx',(dx||0)+'px');cst.appendChild(s);setTimeout(()=>s.remove(),1900)}
-function chipSay(t,ms){clearInterval(cTyping);cbal.classList.add('show');let k=0;cbal.textContent='';cTyping=setInterval(()=>{cbal.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(cTyping)},35);clearTimeout(chipSay.h);chipSay.h=setTimeout(()=>cbal.classList.remove('show'),ms||Math.max(3000,t.length*35+2200));chipPlay('talk');cAct.dur=t.length*35+500}
+function chipSay(t,ms){clearInterval(cTyping);cbal.classList.add('show');let k=0;cbal.textContent='';cTyping=setInterval(()=>{cbal.textContent=t.slice(0,++k);chipVoice(t,k-1);if(k>=t.length)clearInterval(cTyping)},35);clearTimeout(chipSay.h);chipSay.h=setTimeout(()=>cbal.classList.remove('show'),ms||Math.max(3000,t.length*35+2200));chipPlay('talk');cAct.dur=t.length*35+500}
 function cHush(){clearInterval(cTyping);cbal.classList.remove('show')}
 const CA={
  lookAround:{dur:7600,soft:1,f(S,p,e){const side=this.side||(this.side=Math.random()<.5?-1:1);let h,dir;
