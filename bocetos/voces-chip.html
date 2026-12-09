@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voces de Chip</title>
-<meta name="claude:search" content="Probador de voces para Chip, un personaje de cara verde hecha con caracteres dentro de un ordenador de 1999. Se elige una voz sintetizada (pitidos, balbuceo, módem, teclas) y una frase, y Chip la dice letra a letra en un bocadillo. Tiene un interruptor para oír la versión roja y distorsionada.">
+<meta name="claude:search" content="Probador de voces de balbuceo para Chip, un personaje de cara verde hecha con caracteres dentro de un ordenador de 1999. Se elige una voz sintetizada (pitidos, balbuceo, módem, teclas) y una frase, y Chip la dice letra a letra en un bocadillo. Tiene un interruptor para oír la versión roja y distorsionada.">
 <style>
 /* VOICE: juguete de prueba, ventana de 1999, directo
    IDEA: un panel de propiedades de sonido de un sistema antiguo
@@ -50,17 +50,19 @@ input[type=checkbox]{width:18px;height:18px}
 <script>
 {
 const VOICES=[
- ['pip','Pitido fijo','Una nota igual por letra'],
- ['ton','Pitido con entonación','Varía, sube en las preguntas, para en las comas'],
- ['bab','Balbuceo','Sílabas según las vocales, idioma raro'],
- ['mod','Módem','Chirridos cortos de ordenador'],
- ['tec','Teclas','Clics suaves, como si escribiera']
+ ['bab','Balbuceo original','El de antes, grave y áspero'],
+ ['b1','Peluche','Más agudo y redondo, suave'],
+ ['b2','Burbujas','Cada sílaba sube como una pompa'],
+ ['b3','Cantarín','Las sílabas siguen una melodía alegre'],
+ ['b4','Pajarito','Muy agudo y rápido, chiquitín'],
+ ['b5','Dibujo animado','Saltarín, con un temblor gracioso'],
+ ['b6','Susurro amable','Bajito y cálido, casi soplado']
 ];
 const LINES=['¡Hola! Soy Chip. Estoy aquí para ayudarte.','¿Qué es eso? Déjame verlo... ¡Es parte de mi memoria!','¡Bum! Je, je. Otra vez será.','Ya tengo todo lo que necesitaba para encontrar esas criptomonedas.','No deberías haber hecho eso.'];
 const FACE=['   .-""""""-.','  /          \\',' |  ()    ()  |',' |            |',' |  \\      /  |','  \\  `----\'  /',"   '-......-'"];
 const FACE2=['   .-""""""-.','  /          \\',' |  ()    ()  |',' |            |',' |    ----    |','  \\          /',"   '-......-'"];
 const $=id=>document.getElementById(id);
-let voice='ton',AC=null,timer=null,run=0;
+let voice='b1',AC=null,timer=null,run=0;
 $('voices').innerHTML=VOICES.map(([k,n,d])=>`<button class="btn${k===voice?' on':''}" data-v="${k}"><b>${n}</b><small>${d}</small></button>`).join('');
 $('lines').innerHTML=LINES.map((l,i)=>`<button class="btn" data-l="${i}"></button>`).join('');
 document.querySelectorAll('[data-l]').forEach(b=>b.textContent=LINES[b.dataset.l]);
@@ -77,10 +79,34 @@ const semi=n=>Math.pow(2,n/12);
 const VOW={a:[800,1200],e:[420,1900],i:[300,2300],o:[480,820],u:[330,700]};
 const plain=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let lastV='a';
+const SOFT={
+ b1:{w:'triangle',f:330,lp:2600,gl:1.04,vib:0,d:.07,g:1.25,q:[5,7]},
+ b2:{w:'sine',f:300,lp:3000,gl:1.5,vib:0,d:.08,g:.95,q:[4,6]},
+ b3:{w:'triangle',f:300,lp:2800,gl:1.02,vib:0,d:.075,g:1.25,q:[5,7],mel:[0,2,4,7,9,7,4,2]},
+ b4:{w:'triangle',f:620,lp:4200,gl:1.12,vib:0,d:.045,g:1.15,q:[4,6]},
+ b5:{w:'square',f:280,lp:1800,gl:1.0,vib:18,d:.075,g:.6,q:[5,8]},
+ b6:{w:'noise',f:0,lp:3000,gl:1,vib:0,d:.08,g:1.1,q:[3,5]}
+};
+let mel=0;
+function soft(a,P,c,t,base,q,dst,red){
+ const v='aeiou'.includes(c)?c:lastV;if('aeiou'.includes(c))lastV=c;
+ const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.lp*(red?.6:1);
+ const mix=a.createGain();let src;
+ if(P.w==='noise'){const n=Math.floor(a.sampleRate*P.d),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1;src=a.createBufferSource();src.buffer=b}
+ else{src=a.createOscillator();src.type=P.w;let f=P.f*base;
+  if(P.mel){f*=semi(P.mel[mel++%P.mel.length])}else f*=semi(((c.charCodeAt(0)*5)%5)-2);
+  if(q)f*=semi(4);
+  src.frequency.setValueAtTime(f,t);src.frequency.exponentialRampToValueAtTime(f*P.gl,t+P.d*.8);
+  if(P.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=P.vib;lg.gain.value=f*.04;l.connect(lg).connect(src.frequency);l.start(t);l.stop(t+P.d+.02)}}
+ VOW[v].forEach((fr,k)=>{const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*(P.f>500?1.3:1.1);bp.Q.value=P.q[k];src.connect(bp).connect(mix)});
+ const dry=a.createGain();dry.gain.value=P.w==='noise'?0:.12;src.connect(dry).connect(mix);
+ env(a,g,t,P.d,P.g*.5);mix.connect(lp).connect(g).connect(dst);src.start(t);src.stop(t+P.d+.02);
+}
 function sound(ch,i,txt){
  const a=ac();if(!a)return;const t=a.currentTime+.01,red=$('red').checked,base=semi(+$('pit').value)*(red?.6:1),dst=out(a);
  const c=plain(ch);if(!/[a-z0-9]/.test(c))return;
  const ab=txt.lastIndexOf('¿',i),ce=txt.indexOf('?',i),q=ab>-1&&ab>txt.lastIndexOf('?',i-1)&&ce>-1&&ce-i<6;
+ if(SOFT[voice]){soft(a,SOFT[voice],c,t,base,q,dst,red);return}
  if(voice==='pip'){const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=420*base;env(a,g,t,.05,.05);o.connect(g).connect(dst);o.start(t);o.stop(t+.06)}
  else if(voice==='ton'){const o=a.createOscillator(),g=a.createGain();o.type='triangle';let f=360*base*semi((i*7%5)-2);if(q)f*=semi(4);o.frequency.value=f;env(a,g,t,.055,.09);o.connect(g).connect(dst);o.start(t);o.stop(t+.07)}
  else if(voice==='bab'){
@@ -95,7 +121,7 @@ function sound(ch,i,txt){
  else if(voice==='tec'){const n=Math.floor(a.sampleRate*.018),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=(2200+(i%3)*300)*base;f.Q.value=2;g.gain.value=.25;s.connect(f).connect(g).connect(dst);s.start(t)}
 }
 function say(txt){
- clearTimeout(timer);const my=++run;let i=0;$('bub').textContent='';
+ clearTimeout(timer);mel=0;const my=++run;let i=0;$('bub').textContent='';
  const step=()=>{if(my!==run)return;if(i>=txt.length){face(true);return}
   const ch=txt[i];$('bub').textContent+=ch;face(i%2===0);sound(ch,i,txt);i++;
   const ms=+$('spd').value;let wait=ms;if(/[,]/.test(ch))wait=ms*5;if(/[.!?]/.test(ch))wait=ms*7;if(ch===' ')wait=ms*.8;
