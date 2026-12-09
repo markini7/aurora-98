@@ -899,6 +899,19 @@ function snd(type){
 // voz de Chip: balbuceo "peluche" (una sílaba suave por letra, según la vocal)
 const VOW={a:[800,1200],e:[420,1900],i:[300,2300],o:[480,820],u:[330,700]};
 let cvLast='a',cvT=0;
+// una sílaba con la voz de peluche: tono f, vocal v, duración d, empieza tras st segundos
+function chipSyl(f,v,d,st,pk,gl=1.04){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}
+ const t=AC.currentTime+st,o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter(),mix=AC.createGain(),dry=AC.createGain();
+ o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*gl,t+d*.8);
+ lp.type='lowpass';lp.frequency.value=2600;
+ VOW[v].forEach((fr,k)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*1.1;bp.Q.value=k?7:5;o.connect(bp).connect(mix)});
+ dry.gain.value=.12;o.connect(dry).connect(mix);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.006);g.gain.setValueAtTime(pk,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
+ mix.connect(lp).connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+}
+// risa: «ji, ji, ji, ja» al ritmo de los botes de la cabeza
+function chipLaugh(){[[.45,470,'i'],[.75,445,'i'],[1.04,420,'i'],[1.34,370,'a']].forEach(([st,f,v],k)=>chipSyl(f,v,k<3?.09:.14,st,.5,k<3?.93:.86))}
 function chipVoice(txt,i){
  const c=txt[i].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!/[a-z0-9]/.test(c))return;
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}
@@ -906,13 +919,7 @@ function chipVoice(txt,i){
  const v='aeiou'.includes(c)?c:cvLast;if('aeiou'.includes(c))cvLast=c;
  const ab=txt.lastIndexOf('¿',i),ce=txt.indexOf('?',i),q=ab>-1&&ab>txt.lastIndexOf('?',i-1)&&ce>-1&&ce-i<6;
  let f=330*Math.pow(2,(((c.charCodeAt(0)*5)%5)-2+(q?4:0))/12);
- const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter(),mix=AC.createGain(),dry=AC.createGain(),d=.07;
- o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.04,t+d*.8);
- lp.type='lowpass';lp.frequency.value=2600;
- VOW[v].forEach((fr,k)=>{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*1.1;bp.Q.value=k?7:5;o.connect(bp).connect(mix)});
- dry.gain.value=.12;o.connect(dry).connect(mix);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.006);g.gain.setValueAtTime(.5,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
- mix.connect(lp).connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+ chipSyl(f,v,.07,0,.5);
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const waitKey=()=>new Promise(r=>{const f=e=>{removeEventListener('keydown',f);boot.removeEventListener('pointerdown',f);r()};addEventListener('keydown',f);boot.addEventListener('pointerdown',f)});
@@ -1037,7 +1044,7 @@ const CA={
  dizzy:{dur:1700,f(S,p,e){const k=1-p*.7;S.look=[.3*Math.cos(e/105)*k,.22*Math.sin(e/105)*k];S.eye=.78;S.mouth='o';const n=e/420|0;if(n!==this.n&&n<3){this.n=n;cSpark('*',30+Math.random()*40,14,(Math.random()-.5)*30)}}},
  lookAt:{dur:2600,f(S){if(cLook&&cLook.isConnected){const r=cLook.getBoundingClientRect();S.target=[r.left+r.width/2,r.top+r.height/2]}}}
 };
-function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush()}
+function chipPlay(n,auto){const d=CA[n];cAct={name:n,t0:performance.now(),...d,soft:!!(auto&&d.soft)};if(n!=='talk')cHush();if(n==='laugh')chipLaugh()}
 function chipShow(){
  if(chipOn)return;chipOn=chipInstalled=true;chipEl.classList.add('on');cmInit();
  chipPlay('appear');setTimeout(()=>chipSay('¡Hola! Soy Chip, tu compañero.\n¿En qué te ayudo hoy?'),1800);
@@ -1121,38 +1128,42 @@ function cmRumble(v){
 }
 // --- arranques de movimiento ---
 function cmCrouch(vx,vy){CM.mode='crouch';CM.ct=0;CM.launch={vx,vy};CM.target=null}
-function cmJumpTo(tx,ty,up){
+function cmAimV(tx,ty,up){
  const ya=Math.max(CR,Math.min(CM.y,ty)-up),vy=-Math.sqrt(2*CG*Math.max(1,CM.y-ya)),t1=-vy/CG,t2=Math.sqrt(2*Math.max(1,ty-ya)/CG);
- cmCrouch(cmClamp((tx-CM.x)/(t1+t2),-650,650),vy);
+ return{vx:cmClamp((tx-CM.x)/(t1+t2),-650,650),vy};
 }
+function cmJumpTo(tx,ty,up){const v=cmAimV(tx,ty,up);cmCrouch(v.vx,v.vy)}
 function cmHop(n){CM.hops=n;CM.hopH=[58,38,22].slice(3-n);cmCrouch(0,-Math.sqrt(2*CG*CM.hopH.shift()));CM.hops--}
 function cmRollRange(s){return s.k==='bar'?[CR+6,W-CR-6]:[s.x0+CR*.55,s.x1-CR*.55]}
 function cmStart(k){
  const s=CM.surf,w=cmActive();CM.busy=true;CM.skipWin=false;
  if(k==='roll'){const [a,b]=cmRollRange(s);if(b-a<20){CM.busy=false;return}let tx;for(let i=0;i<8;i++){tx=a+Math.random()*(b-a);if(Math.abs(tx-CM.x)>90)break}CM.target=tx}
  else if(k==='hop')cmHop(Math.random()<.5?2:3);
- else if(k==='climb'){const a=cmX0(w)+CR*.7,b=cmX1(w)-CR*.7;cmJumpTo(cmClamp(CM.x,a,b)+(Math.random()-.5)*40,w.y-CR,42)}
+ else if(k==='climb'){const a=cmX0(w)+CR*.7,b=cmX1(w)-CR*.7,tx=cmClamp(cmClamp(CM.x,a,b)+(Math.random()-.5)*40,a,b);CM.aim={w,off:tx-w.x};cmJumpTo(tx,w.y-CR,42)}
  else if(k==='down'){CM.skipWin=true;const d=Math.random()<.5?-1:1;cmJumpTo(cmClamp(CM.x+d*(70+Math.random()*90),CR,W-CR),cmGround(),34)}
  else if(k==='edge'){CM.target=Math.random()<.5?s.x0-CR:s.x1+CR}
  else if(k==='peek'){const a=cmX0(w)+CR+8,b=cmX1(w)-CR-8;CM.target=cmClamp(w.x+w.w/2+(Math.random()-.5)*w.w*.4,a,b);CM.after={k:'peek',w}}
 }
+function cmAimX(w){return cmClamp(w.x+CM.aim.off,cmX0(w)+CR*.7,cmX1(w)-CR*.7)}
+function cmAimOK(){const a=CM.aim;if(a&&!(a.w===cmActive()&&cmClimbable(a.w)))CM.aim=null;return !!CM.aim}
 function cmLaunch(){
+ const had=!!CM.aim;if(cmAimOK()){const w=CM.aim.w;CM.launch=cmAimV(cmAimX(w),w.y-CR,42)}else if(had)CM.launch={vx:0,vy:-Math.sqrt(2*CG*30)};
  const L=CM.launch;CM.vx=L.vx;CM.vy=L.vy;CM.mode='air';CM.bounces=0;CM.av=CM.vx/CR;CM.surf=null;
  cmS('boing',Math.min(1,-L.vy/900));CM.sqv-=Math.min(5,-L.vy/170);
  if(CM.toPeek){cmZ(CM.toPeek);CM.skipWin=true}
 }
 function cmLand(s){
- const imp=CM.vy;CM.y=s.y-CR;cmS('thud',imp);if(CM.fellOff&&imp>650)CM.dz=true;CM.sqv+=Math.min(6,imp/75);
+ const imp=CM.vy;CM.y=s.y-CR;CM.aim=null;cmS('thud',imp);if(CM.fellOff&&imp>650)CM.dz=true;CM.sqv+=Math.min(6,imp/75);
  if(imp>560&&CM.bounces<2&&!CM.hops){CM.vy=-imp*.36;CM.vx*=.85;CM.bounces++;return}
- CM.vy=0;CM.mode='rest';CM.surf=s;CM.skipWin=false;if(s.w){CM.lastWX=s.w.x;CM.lastWY=s.w.y}
+ CM.vy=0;CM.vx*=.35;CM.mode='rest';CM.surf=s;CM.skipWin=false;if(s.w){CM.lastWX=s.w.x;CM.lastWY=s.w.y}
  if(CM.hiddenFall){CM.hiddenFall=false;cmZ(null)}
  if(CM.dz){setTimeout(()=>chipOn&&chipPlay('dizzy'),120)}CM.dz=false;CM.fellOff=false;
  if(CM.hops>0){CM.hops--;const h=CM.hopH.shift()||20;setTimeout(()=>{if(CM.mode==='rest'&&chipOn)cmCrouch(0,-Math.sqrt(2*CG*h))},70)}
 }
-function cmFall(off){CM.mode='air';CM.vy=Math.max(CM.vy,0);CM.surf=null;CM.target=null;CM.after=null;CM.fellOff=!!off;CM.skipWin=false}
+function cmFall(off){CM.aim=null;CM.mode='air';CM.vy=Math.max(CM.vy,0);CM.surf=null;CM.target=null;CM.after=null;CM.fellOff=!!off;CM.skipWin=false}
 function cmDuck(){if(CM.mode!=='peek')return;CM.lastPeek=performance.now();CM.mode='duck';CM.ct=0}
 function cmAbortPeek(){CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;cmZ(null);cmFall(false)}
-function cmGrab(){cmZ(null);CM.mode='drag';CM.target=null;CM.after=null;CM.hops=0;CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;CM.busy=true;CM.dvx=CM.dvy=0;
+function cmGrab(){cmZ(null);CM.aim=null;CM.mode='drag';CM.target=null;CM.after=null;CM.hops=0;CM.toPeek=null;CM.peekW=null;CM.hiddenFall=false;CM.busy=true;CM.dvx=CM.dvy=0;
  if(cAct&&cAct.name==='sleep')chipPlay('wake')}
 function cmRelease(){const fresh=performance.now()-CM.lt<90;CM.vx=fresh?cmClamp(CM.dvx,-700,700):0;CM.vy=fresh?cmClamp(CM.dvy,-700,700):0;
  CM.mode='air';CM.bounces=0;CM.surf=null;CM.skipWin=false;CM.fellOff=true;CM.av=CM.vx/CR}
@@ -1168,6 +1179,9 @@ function cmStep(dt,t){
   if(CM.x<CR){CM.x=CR;CM.vx=Math.abs(CM.vx)*.5;CM.av=CM.vx/CR;cmS('thud',Math.abs(CM.vx)*.6)}
   if(CM.x>W-CR){CM.x=W-CR;CM.vx=-Math.abs(CM.vx)*.5;CM.av=CM.vx/CR;cmS('thud',Math.abs(CM.vx)*.6)}
   if(CM.y<CR&&CM.vy<0){CM.y=CR;CM.vy=0}
+  if(CM.aim&&cmAimOK()){const w=CM.aim.w,ty=w.y-CR,dsc=CM.vy*CM.vy+2*CG*(ty-CM.y);
+   if(dsc<0||(CM.vy>0&&CM.y>ty+4))CM.aim=null;
+   else{const tl=(-CM.vy+Math.sqrt(dsc))/CG,want=cmClamp((cmAimX(w)-CM.x)/Math.max(.06,tl),-650,650);CM.vx+=(want-CM.vx)*Math.min(1,dt*10);CM.av=CM.vx/CR}}
   if(CM.toPeek){const w=CM.toPeek;if(!cmWinOK(w)){cmAbortPeek()}else if(CM.vy>=0){CM.mode='peek';CM.peekW=w;CM.toPeek=null;CM.y=w.y+CPK;CM.vy=0;CM.vx=0;CM.peekT=0;
    CM.peekDur=4600+Math.random()*2600;CM.pwx=w.x;CM.pwy=w.y;CM.sqv-=2.2;cmS('pop')}}
   else{for(const s of cmSurfaces()){if(CM.vy>0&&CM.x>=s.x0&&CM.x<=s.x1&&pb<=s.y+2&&CM.y+CR>=s.y){cmLand(s);break}}}
