@@ -165,6 +165,12 @@ Diseño de pruebas, empezando por el principio del juego:
   hace serio y repetido; saltar sobre una ventana hasta bajarla; esconderse, quizá en carpetas). Su rincón cómodo:
   abajo a la derecha, metido bajo la barra de tareas junto a la hora, como bajo una sábana; va allí cansado o tras ayudar.
   Sin explicar por qué: que el jugador se haga sus teorías.
+- **Programas de serie (hecho):** WordPad, Mapa de caracteres, Reproductor de CD (sin disco), Reproductor multimedia y
+  Grabadora de sonidos (con sonidos .wav inventados en C:\Sistema\Medios; grabar da error de micrófono), Comprobar disco,
+  Desfragmentador, Solitario, Carta Blanca, Internet (sin conexión) y Correo Aurora (solo un correo de bienvenida; lo que
+  se envía queda en la Bandeja de salida). Propiedades de pantalla cambia el fondo: verde azulado (por defecto), Nubes,
+  Colinas (dibujo propio, no la foto de XP), Ladrillos y Rombos; se guarda en el navegador. Internet y Correo tienen icono
+  en el escritorio. Siguiente: los 3 programas propios de Julián (pendiente de que Marcos los apruebe).
 - **Cómo sincronizar entre chats:** este archivo y ESTRUCTURA.md (en main) son la fuente de verdad. Cada chat los lee
   al empezar y los actualiza al decidir algo. Lo hablado en el chat de ideas hay que pegarlo aquí o en un chat de Code.
 - Pendiente técnico: la partida aún no se guarda.
