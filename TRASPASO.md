@@ -150,6 +150,23 @@ Diseño de pruebas, empezando por el principio del juego:
   Los niveles están en `niveles/nivel1.png`, `nivel2.png`...; para meterlos en el juego: `python niveles/meter.py`.
   La tinta es la misma para todos los niveles (`BINK`, ahora 400, provisional). Los pinchos matan si la bolita pasa
   a menos de su radio, aunque haya tinta entre medias. Al pasar el último nivel, fragmento.
+- **Diciembre de 2026: se descartan el monigote y la bolita** (probados, no funcionaban; el código sigue en el juego hasta
+  que se quite). **El Dibujo nuevo:** un archivo en una carpeta, de nombre cualquiera, que se abre en el Dibujo como un
+  lienzo en blanco. Sin bote de pintura; al hacer rayajos con el pincel hay zonas donde no se pinta y queda a la vista un
+  código (efecto lápiz sobre papel marcado). Se busca que casi nadie lo note a la primera. Falta: dónde está el archivo,
+  qué código, y cómo el código lleva al fragmento sin ser "meter el código y ya" (referencias de Marcos: un mapa cuyas
+  calles completas forman los números; un memory en un calendario que al resolverse se borra y deja el código).
+  Ojo: Chip pinta un dibujito en la esquina al abrir el Dibujo; con este archivo no debe pintar.
+- **Contacto con Chip (decidido, sin programar):** pasar el ratón por encima solo hace que te mire. La caricia es parar
+  sobre su cara y mover el ratón de un lado a otro varias veces: cara de gusto, como un gato. En el móvil no hay caricia
+  (dedo apoyado = cogerlo). Se quita el enfado del todo. Arreglos pendientes: quitar "caer desde muy alto → del revés o
+  mareado"; el mareo solo al agitarlo (rebotar en paredes ni marea ni frena la caída).
+- **Personalidad de Chip (decidido, sin programar):** travesuras (cerrar una ventana y reírse; en la segunda mitad lo
+  hace serio y repetido; saltar sobre una ventana hasta bajarla; esconderse, quizá en carpetas). Su rincón cómodo:
+  abajo a la derecha, metido bajo la barra de tareas junto a la hora, como bajo una sábana; va allí cansado o tras ayudar.
+  Sin explicar por qué: que el jugador se haga sus teorías.
+- **Cómo sincronizar entre chats:** este archivo y ESTRUCTURA.md (en main) son la fuente de verdad. Cada chat los lee
+  al empezar y los actualiza al decidir algo. Lo hablado en el chat de ideas hay que pegarlo aquí o en un chat de Code.
 - Pendiente técnico: la partida aún no se guarda.
 
 Preguntas abiertas para seguir (de una en una):
