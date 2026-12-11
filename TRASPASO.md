@@ -83,8 +83,7 @@ Resumen de la historia:
   del Buscaminas no se mueve. El código está en el bloque «Chip: movimiento libre» (`CM`, `cmStep`, `cmThink`).
 - Gestos al tratarlo: si lo agitas se marea (ojos en espiral brillantes); si lo agitas mucho se pone verde apagado,
   dice «Uf…» y se queda tumbado unos segundos. El primer toque le hace hablar, los siguientes son toquecitos y al quinto
-  se enfada (ojos y boca de enfado, gruñido) y se aparta rodando. Si lo lanzas contra un lado, rebota. Si cae desde muy alto se queda del revés hasta que lo tocas. Con el ratón quieto encima, o el dedo
-  apoyado, cierra los ojos contento y ronronea. Se ríe con sonido al perder al Buscaminas.
+  se enfada (ojos y boca de enfado, gruñido) y se aparta rodando. Si lo lanzas contra un lado o el techo, rebota. Con el ratón quieto encima cierra los ojos contento y ronronea. Se ríe con sonido al perder al Buscaminas.
 - En pantallas bajas (móvil) Chip es más pequeño, en proporción a la altura de la pantalla (`cmSize`).
 - Transformaciones: Chip puede deshacerse en letras y rehacerse en otra forma de letras (`C_ART`, `chipMorph`). Las formas
   son objetos 3D sombreados con letras, como la bola (`C_SH`, `c3render`), con un fondo que sigue su silueta con el
@@ -150,8 +149,8 @@ Diseño de pruebas, empezando por el principio del juego:
   Los niveles están en `niveles/nivel1.png`, `nivel2.png`...; para meterlos en el juego: `python niveles/meter.py`.
   La tinta es la misma para todos los niveles (`BINK`, ahora 400, provisional). Los pinchos matan si la bolita pasa
   a menos de su radio, aunque haya tinta entre medias. Al pasar el último nivel, fragmento.
-- **Diciembre de 2026: se descartan el monigote y la bolita** (probados, no funcionaban; el código sigue en el juego hasta
-  que se quite). **El Dibujo nuevo:** un archivo en una carpeta, de nombre cualquiera, que se abre en el Dibujo como un
+- **Diciembre de 2026: se descartan el monigote y la bolita** (probados, no funcionaban; el código de la bolita ya se quitó del juego;
+  `editor.html` y `niveles/` siguen en el repo). **El Dibujo nuevo:** un archivo en una carpeta, de nombre cualquiera, que se abre en el Dibujo como un
   lienzo en blanco. Sin bote de pintura; al hacer rayajos con el pincel hay zonas donde no se pinta y queda a la vista un
   código (efecto lápiz sobre papel marcado). Se busca que casi nadie lo note a la primera. Falta: dónde está el archivo,
   qué código, y cómo el código lleva al fragmento sin ser "meter el código y ya" (referencias de Marcos: un mapa cuyas
@@ -159,8 +158,8 @@ Diseño de pruebas, empezando por el principio del juego:
   Ojo: Chip pinta un dibujito en la esquina al abrir el Dibujo; con este archivo no debe pintar.
 - **Contacto con Chip (decidido, sin programar):** pasar el ratón por encima solo hace que te mire. La caricia es parar
   sobre su cara y mover el ratón de un lado a otro varias veces: cara de gusto, como un gato. En el móvil no hay caricia
-  (dedo apoyado = cogerlo). Se quita el enfado del todo. Arreglos pendientes: quitar "caer desde muy alto → del revés o
-  mareado"; el mareo solo al agitarlo (rebotar en paredes ni marea ni frena la caída).
+  (dedo apoyado = cogerlo). Se quita el enfado del todo. Hecho: caer desde muy alto ya no le marea ni le deja del revés; solo se marea al
+  agitarlo; paredes y techo le hacen rebotar sin frenar la caída. Falta la caricia con vaivén.
 - **Personalidad de Chip (decidido, sin programar):** travesuras (cerrar una ventana y reírse; en la segunda mitad lo
   hace serio y repetido; saltar sobre una ventana hasta bajarla; esconderse, quizá en carpetas). Su rincón cómodo:
   abajo a la derecha, metido bajo la barra de tareas junto a la hora, como bajo una sábana; va allí cansado o tras ayudar.
