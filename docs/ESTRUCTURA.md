@@ -20,12 +20,13 @@ mirando y reaccionando, pero todavía no habla de su memoria.
 
 1. **Carpeta cifrada.** Visible desde el primer minuto, no se abre hasta el final de la primera mitad. Es buscado:
    algo que ves pronto y solo sirve tarde. Dentro está el diario de Julián.
-2. **Correos** (rama de información, nombre provisional). Dan contexto y un patrón de banderas que necesita el Buscaminas.
+2. **Captura** (rama de información). Una captura de pantalla `.bmp` guardada por Julián (se abre en el Dibujo) donde se ve
+   el Buscaminas con un patrón de banderas puesto. Ese patrón es lo que necesita el Buscaminas.
 3. **Dibujo.** Un archivo de dibujo en una carpeta (cualquier nombre; al pincharlo se abre en el Dibujo). Parece un lienzo en
    blanco y no hay bote de pintura: si haces rayajos con el pincel, hay zonas donde la pintura no entra y aparece un código,
    como el lápiz sobre el papel marcado. El código lleva al **fragmento** de una forma que no sea "mételo aquí y toma"
    (por diseñar). Va por su cuenta. Se descartaron el monigote con gomas y la bolita: se probaron y no funcionaban.
-4. **Buscaminas.** Con el patrón de los correos, partida especial; al ganarla las minas escapan y hay que encontrarlas → **fragmento**.
+4. **Buscaminas.** Con el patrón de la captura, partida especial; al ganarla las minas escapan y hay que encontrarlas → **fragmento**.
 
 El Dibujo y el Buscaminas se hacen en cualquier orden. No se bloquea nada entre ellos.
 
@@ -85,7 +86,7 @@ Se descartó la "red de ordenadores": salía de la nada (de quién son, por qué
 ```
 Inicio (contraseña, instalar Chip)
  ├─ Carpeta cifrada ··························································┐ (se abre al final)
- ├─ Correos ··→ (patrón de banderas) ─┐                                         │
+ ├─ Captura ··→ (patrón de banderas) ─┐                                         │
  ├─ Buscaminas ───────────────────────┴→ Partida especial → Minas → FRAGMENTO ─┐ │
  └─ Dibujo → lienzo "en blanco" → rayajos → código → (?) → FRAGMENTO ─────────┤ │
                                                          ▼                       │
