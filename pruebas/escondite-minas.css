@@ -1,6 +1,7 @@
 /* ---------- escondite de minas ---------- */
 .hm{position:absolute;width:var(--mc,24px);height:var(--mc,24px);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 .hm svg{max-width:100%;max-height:100%}
+.hm.ban{position:static;width:21px;height:21px;margin-bottom:3px}.hm.ban svg{width:19px;height:19px}
 .hm.inl{position:static;width:84px;height:56px}
 .hball{position:absolute;left:0;top:0;width:var(--mz,18px);height:var(--mz,18px);z-index:99999;pointer-events:none;transform-origin:50% 100%}
 #desk .ic,.tool{position:relative}
