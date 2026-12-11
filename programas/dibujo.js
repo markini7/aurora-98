@@ -2,7 +2,7 @@
 /* ---------- dibujo ---------- */
 const COLS=['#000000','#808080','#800000','#808000','#008000','#008080','#000080','#800080','#808040','#004040','#0080ff','#004080','#8000ff','#804000','#ffffff','#c0c0c0','#ff0000','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff','#ffff80','#00ff80','#80ffff','#8080ff','#ff0080','#ff8040'];
 const TOOLS=[['pen','Lápiz'],['brush','Pincel'],['era','Goma'],['fill','Relleno'],['line','Línea'],['rect','Rectángulo']];
-function paint(b,w){
+function paint(b,w,a={}){
  b.innerHTML=`<div class="pt"><div class="tools">${TOOLS.map(([k,n])=>`<button class="tool rz${k==='pen'?' on':''}" data-t="${k}" aria-label="${n}" title="${n}">${svg('t_'+k,20)}</button>`).join('')}</div><div class="parea sk"><canvas class="pcv"></canvas></div></div><div class="pal"><div class="cur sk"><i class="c2"></i><i class="c1"></i></div><div class="sw">${COLS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Color ${c}"></button>`).join('')}</div></div>`;
  let tool='pen',c1='#000000',c2='#ffffff';hmRefresh();
  const cv=$('.pcv',b),x=cv.getContext('2d',{willReadFrequently:true}),area=$('.parea',b);
@@ -16,8 +16,15 @@ function paint(b,w){
  }
  const ro=new ResizeObserver(size);ro.observe(area);size();
  w.onclose=()=>ro.disconnect();
- w.openFile=f=>{w.setTitle(f+' - Dibujo');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)};
- w.newFile=()=>{w.setTitle('Sin título - Dibujo');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)};
+ // abre una imagen de IMGS: agranda la ventana para que quepa (si cabe en la pantalla) y la pinta en el lienzo
+ function load(k){
+  const im=IMGS[k];if(!im)return;
+  const gw=im.w+8-area.clientWidth,gh=im.h+8-area.clientHeight;
+  if(!w.max&&(gw>0||gh>0)){w.w+=Math.max(0,gw);w.h+=Math.max(0,gh);clampWin(w,true);place(w);size()}
+  const p=new Image();p.onload=()=>{if(!wins.includes(w)||w.img!==k)return;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(p,0,0)};p.src=im.src;
+ }
+ w.openFile=(f,k)=>{w.setTitle(f.split('\\').pop()+' - Dibujo');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);w.img=k;if(k)load(k)};
+w.newFile=()=>{w.img=null;w.setTitle('Sin título - Dibujo');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)};
  w.clear=()=>{x.fillStyle=c2;x.fillRect(0,0,cv.width,cv.height)};
  w.chipCv=cv;w.chipLine=(x0,y0,x1,y1)=>{line(Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1),3,'#00a000')};w.chipGame=()=>false;
  const dot=(px,py,s,col)=>{x.fillStyle=col;x.fillRect(px-(s>>1),py-(s>>1),s,s)};
@@ -63,22 +70,25 @@ function paint(b,w){
  const sw=$('.sw',b);
  sw.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){c1=c.dataset.c;showC()}});
  sw.addEventListener('contextmenu',e=>{e.preventDefault();const c=e.target.closest('[data-c]');if(c){c2=c.dataset.c;showC()}});
+ if(a.img){w.img=a.img;load(a.img)}
 }
 
 function openDlg(w){
- const files=['dibujo.bmp'];
+ // todos los .bmp de Mis documentos y sus carpetas: [ruta, imagen]
+ const files=[],walk=(c,pre)=>Object.entries(c).forEach(([k,v])=>{if(v.c)walk(v.c,pre+k+'\\');else if(/\.bmp$/i.test(k))files.push([pre+k,v.img])});
+ walk(FS['C:'].c['Mis documentos'].c,'');
  return makeWin({title:'Abrir',dialog:true,w:300,center:true,body:(b,d)=>{
-  b.innerHTML=`<div class="odir">Buscar en: Mis documentos</div><div class="olist sk">${files.map(f=>`<button class="ofile" data-f="${f}">${svg('paint',16)}<span>${f}</span></button>`).join('')}</div><div class="mbtns"><button class="btn ok">Abrir</button><button class="btn cn">Cancelar</button></div>`;
-  let sel=null;const go=()=>{if(!sel)return;close(d);w.openFile(sel)};
+  b.innerHTML=`<div class="odir">Buscar en: Mis documentos</div><div class="olist sk">${files.map(([f],i)=>`<button class="ofile" data-f="${i}">${svg('paint',16)}<span>${f}</span></button>`).join('')}</div><div class="mbtns"><button class="btn ok">Abrir</button><button class="btn cn">Cancelar</button></div>`;
+  let sel=null;const go=()=>{if(sel==null)return;close(d);w.openFile(...files[sel])};
   $('.olist',b).addEventListener('click',e=>{const f=e.target.closest('.ofile');if(!f)return;
-   if(sel===f.dataset.f&&ptype!=='mouse'){go();return}
-   sel=f.dataset.f;b.querySelectorAll('.ofile').forEach(x=>x.classList.toggle('on',x===f))});
-  $('.olist',b).addEventListener('dblclick',e=>{const f=e.target.closest('.ofile');if(f){sel=f.dataset.f;go()}});
+   if(sel===+f.dataset.f&&ptype!=='mouse'){go();return}
+   sel=+f.dataset.f;b.querySelectorAll('.ofile').forEach(x=>x.classList.toggle('on',x===f))});
+  $('.olist',b).addEventListener('dblclick',e=>{const f=e.target.closest('.ofile');if(f){sel=+f.dataset.f;go()}});
   $('.ok',b).onclick=go;$('.cn',b).onclick=()=>close(d);
  }});
 }
 
 
 // registro: así se abre este programa (openApp('paint'))
-APPS.paint=(a={})=>makeWin({title:(a.name||'Sin título')+' - Dibujo',icon:'paint',w:540,h:380,resize:true,minW:300,minH:220,body:paint,
+APPS.paint=(a={})=>makeWin({title:(a.name||'Sin título')+' - Dibujo',icon:'paint',w:540,h:380,resize:true,minW:300,minH:220,body:(b,w)=>paint(b,w,a),
   menu:w=>[{t:'Archivo',items:[['Nuevo',()=>w.newFile()],['Abrir...',()=>openDlg(w)],'-',['Salir',()=>close(w)]]},{t:'Imagen',items:[['Borrar imagen',()=>w.clear()]]}]});

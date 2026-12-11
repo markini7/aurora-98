@@ -10,20 +10,21 @@ const FACE={
 const NUMC=['','#0000ff','#008000','#ff0000','#000080','#800000','#008080','#000','#808080'];
 function mines(b,w){
  if(HS.on){hsCounter(b,w);return}
- const R=9,C=9,M=10;let mine,st,over,won,started,flags,t,tm,fm=false,boom=-1;
+ const R=9,C=9,M=10;let mine,st,over,won,started,flags,t,tm,fm=false,boom=-1,esp=false;
  b.innerHTML=`<div class="ms"><div class="mshead sk"><div class="led lm"></div><button class="face rz" aria-label="Nueva partida"></button><div class="led lt"></div></div><div class="msgrid sk"></div><button class="btn fm">${svg('flag',16)}Modo bandera</button></div>`;
- const g=$('.msgrid',b),face=$('.face',b),lm=$('.lm',b),lt=$('.lt',b),fmb=$('.fm',b);
+ const ms=$('.ms',b),g=$('.msgrid',b),face=$('.face',b),lm=$('.lm',b),lt=$('.lt',b),fmb=$('.fm',b);
  const pad=n=>n<0?'-'+String(Math.min(99,-n)).padStart(2,'0'):String(Math.min(999,n)).padStart(3,'0');
  const setFace=f=>face.innerHTML=svg('x',28).replace('</svg>',FACE[f]+'</svg>');
  const nb=i=>{const r=i/C|0,c=i%C,o=[];for(let dr=-1;dr<2;dr++)for(let dc=-1;dc<2;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<R&&cc>=0&&cc<C)o.push(rr*C+cc)}return o};
  const cnt=i=>nb(i).filter(j=>mine[j]).length;
- function reset(){mine=Array(R*C).fill(false);st=Array(R*C).fill(0);over=won=started=false;flags=0;t=0;boom=-1;clearInterval(tm);setFace('ok');draw()}
+ const idle=()=>setFace(esp?'chip':'ok');
+ function reset(){mine=Array(R*C).fill(false);st=Array(R*C).fill(0);over=won=started=false;flags=0;t=0;boom=-1;clearInterval(tm);idle();draw()}
  function plant(s){const safe=[s,...nb(s)];let k=0;while(k<M){const i=Math.random()*R*C|0;if(mine[i]||safe.includes(i))continue;mine[i]=true;k++}}
  function reveal(i){
   if(st[i]!==0)return;
   if(mine[i]){over=true;boom=i;clearInterval(tm);setFace('dead');if(typeof chipEvent==='function')chipEvent('boom');return}
   const s=[i];while(s.length){const j=s.pop();if(st[j]!==0)continue;st[j]=1;if(!cnt(j))nb(j).forEach(k=>{if(st[k]===0&&!mine[k])s.push(k)})}
-  if(st.filter(x=>x===1).length===R*C-M){over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(!HS.done)w.winHide=true}
+  if(st.filter(x=>x===1).length===R*C-M){over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(esp&&!HS.done)w.winHide=true}
  }
  function draw(){
   lm.textContent=pad(M-flags);lt.textContent=pad(t);
@@ -37,9 +38,16 @@ function mines(b,w){
   }
   g.innerHTML=h;
  }
- const flag=i=>{if(st[i]===0){st[i]=2;flags++}else if(st[i]===2){st[i]=0;flags--}};
+ const flag=i=>{if(st[i]===0){st[i]=2;flags++}else if(st[i]===2){st[i]=0;flags--}checkPattern()};
+ // el patrón de la captura: las banderas exactas en un tablero sin tocar convierten la partida en especial
+ const patOk=()=>flags===M&&MINAS_PATRON.every(([r,c])=>st[r*C+c]===2);
+ function checkPattern(){
+  if(esp||started||HS.done||HS.on||!patOk())return;
+  esp=true;over=true;snd('chime');
+  setTimeout(()=>{if(!wins.includes(w))return;ms.classList.add('esp');over=false;reset()},900);
+ }
  g.addEventListener('pointerdown',e=>{if(!over&&e.target.closest('.cell'))setFace('oh')});
- const unoh=()=>{if(!over)setFace('ok')};
+ const unoh=()=>{if(!over)idle()};
  g.addEventListener('pointerup',unoh);g.addEventListener('pointerleave',unoh);
  g.addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(!c||over)return;const i=+c.dataset.i;
@@ -50,8 +58,8 @@ function mines(b,w){
  g.addEventListener('contextmenu',e=>{e.preventDefault();const c=e.target.closest('.cell');if(!c||over)return;flag(+c.dataset.i);draw()});
  face.onclick=reset;
  fmb.onclick=()=>{fm=!fm;fmb.classList.toggle('on',fm)};
- function afterWin(){if(!w.winHide)return;w.winHide=false;const idx=mine.map((m,k)=>m?k:-1).filter(k=>k>=0);setTimeout(()=>{if(wins.includes(w)&&!HS.on)hideMines(w,g,idx)},650)}
- if(/[?&]prueba\b/.test(location.search))w.cheat=()=>{if(over)return;if(!started){started=true;plant(40)}for(let k=0;k<R*C;k++)if(!mine[k])st[k]=1;over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(!HS.done)w.winHide=true;draw();afterWin()};
+ function afterWin(){if(!w.winHide)return;w.winHide=false;esp=false;const idx=mine.map((m,k)=>m?k:-1).filter(k=>k>=0);setTimeout(()=>{if(wins.includes(w)&&!HS.on)hideMines(w,g,idx)},650)}
+ if(/[?&]prueba\b/.test(location.search))w.cheat=()=>{if(over)return;if(!started){started=true;plant(40)}for(let k=0;k<R*C;k++)if(!mine[k])st[k]=1;over=won=true;clearInterval(tm);setFace('win');mine.forEach((m,k)=>{if(m&&st[k]!==2){st[k]=2;flags++}});if(esp&&!HS.done)w.winHide=true;draw();afterWin()};
  w.reset=reset;w.onclose=()=>clearInterval(tm);
  reset();
 }

@@ -40,17 +40,20 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   El reloj de arena está hecho pero no se usa todavía.
 
 **Ramas del juego**
-- Buscaminas: al ganar, las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
-  (aviso provisional). Ahora escapan con cualquier victoria (falta el patrón de banderas, ver abajo).
+- Buscaminas: en `Mis documentos\Capturas\captura.bmp` (nombre provisional) hay una captura del escritorio con el
+  Buscaminas y las banderas puestas en forma de Chip guiñando (sacada del propio juego; se abre en el Dibujo). Poner esas
+  10 banderas en un tablero sin tocar suena una campanilla y la partida se vuelve especial: tablero a oscuras en verde
+  y cara de Chip (aspecto provisional). Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
+  la partida especial las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
+  (aviso provisional). Una victoria normal no hace nada. El patrón está en `MINAS_PATRON` (`datos/config.js`).
+- El Dibujo abre imágenes (`datos/imagenes.js`) y agranda su ventana para que quepan; su ventana Abrir lista los .bmp
+  de Mis documentos y sus carpetas.
 
 ## Decidido, sin hacer
 
 - **Acertijo del Dibujo:** un archivo en alguna carpeta (cualquier nombre) que se abre en el Dibujo como un lienzo en
   blanco. Sin bote de pintura; al hacer rayajos hay zonas donde no se pinta y aparece un código (como el lápiz sobre
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
-- **Patrón de banderas** del Buscaminas: sale de una captura de pantalla `.bmp` de Julián (se abre en el Dibujo) donde se
-  ve el Buscaminas con el patrón puesto; sustituye a los correos como origen. Ponerlo en un tablero sin tocar vuelve la
-  partida especial, y solo al ganar esa partida escapan las minas. Elegido: Chip guiñando un ojo (10 banderas: ojo abierto en (1,2) y (2,2); ojo cerrado en (2,5), (2,6), (2,7); sonrisa en (5,2), (5,6), (6,3), (6,4), (6,5); fila, columna desde 0).
 - **Programas de Julián:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
 - **Caricia nueva** (ratón): pasar por encima solo hace que te mire; la caricia es parar sobre su cara y mover el ratón de
   un lado a otro varias veces → cara de gusto, como un gato.

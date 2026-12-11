@@ -9,3 +9,10 @@
 .cell.o{box-shadow:inset 1px 1px #808080}
 .cell.boom{background:#f00}
 .fm{display:flex;align-items:center;justify-content:center;gap:6px}
+/* partida especial (al poner el patrón de la captura): aspecto provisional, a oscuras y en verde */
+.ms.esp .sk,.ms.esp .face{background:#0c1a0e}
+.ms.esp .cell{background:#1d2b1f}
+.ms.esp .rz{box-shadow:inset -1px -1px #000,inset 1px 1px #3f6b45,inset -2px -2px #0a140b,inset 2px 2px #2a4a2e}
+.ms.esp .cell.o{background:#060d07;box-shadow:inset 1px 1px #000}
+.ms.esp .cell span{color:#39ff6a!important}
+.ms.esp .led{color:#39ff6a}

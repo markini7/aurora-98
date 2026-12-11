@@ -5,3 +5,5 @@ const STOP_DATE='13/11/1999';  // día en que se apagó el ordenador (provisiona
 const STOP_TIME='03:47';
 const PASS_HASH='0c9a4577a1c63a51c8d3f37e14dce6c0737026e1445701c80a563c8014385cc0'; // huella SHA-256 de la contraseña (en minúsculas)
 const PASS_HINT='Se comprueba al encender y se pierde al olvidar. (7)';
+// patrón de banderas del Buscaminas (fila, columna desde 0): Chip guiñando un ojo; sale en la captura de Mis documentos
+const MINAS_PATRON=[[1,2],[2,2],[2,5],[2,6],[2,7],[5,2],[5,6],[6,3],[6,4],[6,5]];

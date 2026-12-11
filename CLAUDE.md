@@ -35,6 +35,7 @@ datos/                contenido editable, sin lógica
   escritorio.js       iconos del escritorio (DESK), menú Inicio (START) y nombres de Ejecutar (RUNMAP)
   correo.js           correos de cada carpeta (MAIL)
   sonidos.js          sonidos .wav sintetizados (WAVS)
+  imagenes.js         imágenes que abre el Dibujo (IMGS), como la captura del Buscaminas
   frases-chip.js      todo lo que dice Chip (FRASES) y azar()
 programas/            un .js (y un .css si tiene aspecto propio) por programa; cada uno se registra en APPS
 arranque/             encendido, BIOS, ScanDisk, logo, inicio de sesión y aviso de descarga

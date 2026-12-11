@@ -8,7 +8,8 @@ const FS={
   'Mis documentos':{k:'folder',c:{
    'ideas.txt':{k:'note',t:'Cambiar la pila del reloj del ordenador, se atrasa.\nBuscar el manual de la impresora.\nGrabar copia de seguridad en disquetes.'},
    'lista.txt':{k:'note',t:'Pan\nPilas para el mando\nDisquetes (caja de 10)\nCinta de vídeo virgen'},
-   'dibujo.bmp':{k:'paint',app:'paint'}
+   'dibujo.bmp':{k:'paint',app:'paint'},
+   'Capturas':{k:'folder',c:{'captura.bmp':{k:'paint',app:'paint',img:'captura'}}}
   }},
   'Archivos de programa':{k:'folder',c:{
    'Accesorios':{k:'folder',c:{'Bloc de notas':{k:'note',app:'notepad'},'Calculadora':{k:'calc',app:'calc'},'Dibujo':{k:'paint',app:'paint'},'WordPad':{k:'wordpad',app:'wordpad'},'Mapa de caracteres':{k:'charmap',app:'charmap'},
