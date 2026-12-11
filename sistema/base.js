@@ -54,11 +54,16 @@ document.addEventListener('pointerdown',e=>{ptype=e.pointerType||'mouse'},true);
 const wins=[];let zTop=10,cascade=0;
 
 /* ---------- escala ---------- */
+// Alto de la pantalla lógica: 760 en ordenador; en pantallas táctiles algo menos, para que todo se vea un poco más grande.
+const TACTIL=matchMedia('(pointer:coarse)').matches,ALTO=TACTIL?620:760;
+// Se mide la página (clientWidth/Height) y no innerWidth/innerHeight: en el iPhone estos cambian con el zoom
+// y el juego se reescalaba mal (quedaba una franja negra y los toques no caían donde se ve).
 function fit(){
- const vw=innerWidth,vh=innerHeight;
- let s=vh/760;
+ const de=document.documentElement,vw=de.clientWidth||innerWidth,vh=de.clientHeight||innerHeight;
+ let s=vh/ALTO;
  if(vw/s<640)s=vw/640;
  S=s;W=vw/s;H=vh/s;
  scr.style.width=W+'px';scr.style.height=H+'px';scr.style.transform=`scale(${s})`;
  for(const w of wins){clampWin(w);place(w);w.onresize&&w.onresize()}
+ scr.scrollTop=scr.scrollLeft=0;
 }

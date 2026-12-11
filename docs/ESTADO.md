@@ -19,8 +19,13 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   error de micrófono), Comprobar disco, Desfragmentador, Buscaminas, Solitario, Carta Blanca, Internet (sin conexión) y
   Correo Aurora (solo un correo de bienvenida; lo que envías queda en la Bandeja de salida).
 - El contenido del disco sigue siendo el de la demo (Mis documentos, ideas.txt, lista.txt...).
-- Móvil: se ve igual que en el ordenador, más pequeño (pantalla lógica de 760 de alto). Arrastres con el dedo sin captura
-  explícita y que siempre se sueltan (posible causa de bloqueos táctiles; si vuelve a pasar, `?depurar`).
+- Móvil: pantalla lógica de 620 de alto (ordenador: 760), así que en el móvil las ventanas se ven algo más grandes;
+  Chip sigue proporcional a la pantalla. En pantallas táctiles, barra de título y botones de ventana más grandes, con zona
+  de toque ampliada (sobre todo cerrar). Arrastres con el dedo sin captura explícita y que siempre se sueltan.
+- Bloqueo al tocar mucho a Chip en el iPhone (pantalla medio negra y sin respuesta): se sospecha del zoom por doble toque,
+  que cambiaba la medida de la pantalla. Ahora la escala usa la medida de la página (no cambia con el zoom), se bloquea
+  el zoom por doble toque y la pantalla no puede desplazarse. **Sin confirmar en un iPhone de verdad**; si vuelve a pasar,
+  abrir con `?depurar` (muestra zoom, medidas y si el juego se ha colgado).
 
 **Chip** (fósforo verde; detalles en `historial.md` si hacen falta)
 - Se instala desde `chip.exe`, saluda sin decir su nombre y guiña. Sigue el puntero, mira las ventanas y lo que escribes.

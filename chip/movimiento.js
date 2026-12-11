@@ -3,7 +3,7 @@
 // Chip es una bola: rueda por la barra de tareas y por encima de las ventanas, bota, se cae y se asoma detrás de la ventana activa.
 // en pantallas bajas (móvil) Chip es más pequeño: CK es su escala y CR su radio
 let CK=1,CR=52,CBY=73;const CBX=75,CG=1900,TAU=Math.PI*2,CPK=-3;
-function cmSize(){CK=cmClamp(H/600,.62,1);CR=52*CK;CBY=125-52*CK}
+function cmSize(){CK=cmClamp(H/760,.6,1);CR=52*CK;CBY=125-52*CK}
 const CM={mode:'rest',x:0,y:0,vx:0,vy:0,ang:0,av:0,surf:null,target:null,after:null,hops:0,hopH:[],sq:0,sqv:0,next:0,
  ct:0,launch:null,skipWin:false,toPeek:null,peekW:null,peekT:0,peekDur:0,pwx:0,pwy:0,hiddenFall:false,fellOff:false,bounces:0,
  lastWX:0,lastWY:0,busy:false,dvx:0,dvy:0,lt:0,snoreT:0,rum:null,angRest:0,flip:false,lie:0,shk:0,shDir:0,shLv:0,big:false,

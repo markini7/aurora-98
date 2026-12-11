@@ -67,6 +67,8 @@ function makeWin(o){
  focus(w);
  el.addEventListener('pointerdown',()=>{if(!el.classList.contains('act'))focus(w)},true);
  const tb=el.querySelector('.tb');let lastT=0;
+ // un oyente de ratón vacío hace que el móvil trate la barra como tocable y no desvíe el toque al botón más cercano
+ tb.addEventListener('mousedown',()=>{});
  tb.addEventListener('pointerdown',e=>{
   if(e.target.closest('button'))return;
   const now=Date.now();

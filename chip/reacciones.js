@@ -15,6 +15,7 @@ function chipEvent(type,w){
  if(type==='open'&&w.app==='bin'&&Math.random()<.35&&performance.now()-(cIdleLast.sneeze||-1e9)>60000){cIdleLast.sneeze=performance.now();setTimeout(()=>chipOn&&chipPlay('sneeze'),700);return}
 }
 // arrastrar a Chip: al soltarlo cae (o sale lanzado si lo sueltas en marcha); un toque sin arrastrar le hace hablar
+cst.addEventListener('mousedown',()=>{}); // así el móvil no desvía a otro sitio los toques que caen sobre Chip
 cst.addEventListener('pointerdown',e=>{
  e.preventDefault();const sr=scr.getBoundingClientRect(),px=(e.clientX-sr.left)/S,py=(e.clientY-sr.top)/S,ox=CM.x-px,oy=CM.y-py;let moved=false,lx=px,ly=py;CM.lt=performance.now();
  CM.holdT=performance.now();CM.hold=true;
