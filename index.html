@@ -271,13 +271,7 @@ legend{position:absolute;top:-7px;left:6px;background:#c0c0c0;padding:0 3px}
 .hpop{animation:hpop .4s ease-out forwards;pointer-events:none}
 @keyframes hpop{to{transform:scale(1.9);opacity:0}}
 .inst .dlp{margin:10px 0 4px}
-@media (pointer:coarse){
- .tb{height:26px}.tbb{width:26px;height:21px}.grip{width:22px;height:22px}
- .dd button{padding:9px 24px}.mb>button{padding:6px 10px}
- .menu li{height:36px}.menu .menu li{height:32px}
- .sw{grid-template-columns:repeat(14,20px);grid-auto-rows:20px}
- .hm{width:32px;height:32px}
-}
+
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){#rot{display:grid}}
 </style></head><body>
 <div id="screen">
@@ -361,7 +355,7 @@ const wins=[];let zTop=10,cascade=0;
 /* ---------- escala ---------- */
 function fit(){
  const vw=innerWidth,vh=innerHeight;
- let s=vh<500?vh/420:Math.max(1,vh/760);
+ let s=vh/760;
  if(vw/s<640)s=vw/640;
  S=s;W=vw/s;H=vh/s;
  scr.style.width=W+'px';scr.style.height=H+'px';scr.style.transform=`scale(${s})`;
@@ -398,13 +392,24 @@ function close(w){
  w.onclose&&w.onclose();w.el.remove();w.btn&&w.btn.remove();
  wins.splice(wins.indexOf(w),1);refocus();
 }
+// arrastrar: con el dedo no se usa captura explícita (en algunos móviles se queda pegada y bloquea los toques);
+// se escucha en toda la ventana y el final se ejecuta una sola vez pase lo que pase
 function track(t,e,move,end){
- try{t.setPointerCapture(e.pointerId)}catch(_){}
- const sx=e.clientX,sy=e.clientY;
- const mv=ev=>move((ev.clientX-sx)/S,(ev.clientY-sy)/S);
- const up=()=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);end&&end()};
- t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+ const id=e.pointerId,touch=e.pointerType!=='mouse';
+ if(!touch)try{t.setPointerCapture(id)}catch(_){}
+ const sx=e.clientX,sy=e.clientY;let done=false;
+ const mv=ev=>{if(ev.pointerId===id)move((ev.clientX-sx)/S,(ev.clientY-sy)/S)};
+ const up=ev=>{if(done||(ev&&ev.pointerId!==undefined&&ev.pointerId!==id))return;done=true;
+  removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);t.removeEventListener('lostpointercapture',up);
+  try{if(t.hasPointerCapture&&t.hasPointerCapture(id))t.releasePointerCapture(id)}catch(_){}
+  TRACKS.delete(up);end&&end()};
+ addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);t.addEventListener('lostpointercapture',up);
+ TRACKS.add(up);
 }
+const TRACKS=new Set();
+// si la página pierde el foco o se oculta en mitad de un arrastre, se da por terminado
+const endTracks=()=>{TRACKS.forEach(f=>f({}));TRACKS.clear()};
+addEventListener('blur',endTracks);document.addEventListener('visibilitychange',()=>{if(document.hidden)endTracks()});
 function makeWin(o){
  const el=document.createElement('div');el.className='win rz';
  el.innerHTML=`<div class="tb">${o.icon?svg(o.icon,16):''}<span class="tt"></span>${o.dialog?'':`<button class="tbb mn rz" aria-label="Minimizar">${GL.min}</button><button class="tbb mx rz" aria-label="Maximizar">${GL.max}</button>`}<button class="tbb cl rz" aria-label="Cerrar">${GL.cl}</button></div>${o.menu?'<div class="mb"></div>':''}<div class="wb"></div>${o.resize?'<div class="grip"></div>':''}`;
@@ -1831,7 +1836,7 @@ function cmTap(){
  const now=performance.now();if(now-CM.tapT>2500)CM.taps=0;CM.taps++;CM.tapT=now;const n=CM.taps;
  if(n===1){chipSay(C_LINES[Math.random()*C_LINES.length|0]);return}
  if(n<5){chipPlay('boop');CM.sqv+=3.5;chipSyl(300+n*45,'i',.06,0,.38,1.08);return}
- CM.taps=1;chipPlay('angry');chipGrumble();CM.sqv+=4;setTimeout(()=>chipOn&&cmFlee(),380);
+ CM.taps=1;chipPlay('laugh');chipLaugh();CM.sqv+=3; // muchos toques: le hacen cosquillas (ya no se enfada)
 }
 function cmFlee(){
  if(CM.mode!=='rest'||CM.flip||CM.lie)return;const sr=scr.getBoundingClientRect(),px=(cpx-sr.left)/S,[a,b]=cmRollRange(CM.surf);
@@ -1840,10 +1845,10 @@ function cmFlee(){
 }
 // --- la cara según lo que le pasa (encima de la animación que toque) ---
 function cmFace(St,t){
- // acariciar: ratón quieto encima, o dedo apoyado sin moverlo
+ // acariciar: ratón quieto encima (solo con ratón)
  const sr=scr.getBoundingClientRect(),bx=sr.left+CM.x*S,by=sr.top+CM.y*S,over=Math.hypot(cpx-bx,cpy-by)<CR*S*.85;
  const can=CM.mode==='rest'&&Math.abs(CM.vx)<5&&!CM.flip&&!CM.lie&&!(cAct&&['sleep','angry','talk','dizzy','appear'].includes(cAct.name));
- const want=can&&((cMouse&&over&&t-cMouseT>700)||(CM.hold&&t-CM.holdT>550));
+ const want=can&&cMouse&&over&&t-cMouseT>700; // en el móvil no hay caricia: dedo apoyado = cogerlo
  if(want&&!CM.pet){CM.pet=true;CM.petT=t;CM.purrT=t+250;cSpark('♥',58,22,8);if(CM.target!=null)CM.target=null}
  else if(!want&&CM.pet&&!CM.hold)CM.pet=false;
  if(CM.pet){St.eyeMode='happy';St.mouth='smile';St.blink=0;St.look=[.07*Math.sin((t-CM.petT)/480),.04];St.slow=1;if(t>CM.purrT){CM.purrT=t+1500;chipPurr()}}
@@ -2094,6 +2099,15 @@ function hmFound(id,m){
 if(/[?&](prueba|gestos)\b/.test(location.search)){const g=document.createElement('div');g.id='gpanel';
  g.innerHTML='<button data-g="wink">Guiño</button><button data-g="eyeroll">Ojos en blanco</button><button data-g="sneeze">Estornudo</button>';
  g.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;if(!chipOn)chipInstall();else{cHush();chipPlay(b.dataset.g)}};document.body.appendChild(g)}
+// ?depurar: un recuadro que muestra lo último que ha recibido cada toque, para cazar bloqueos en el móvil
+if(/[?&]depurar\b/.test(location.search)){
+ const box=document.createElement('div');box.style.cssText='position:fixed;left:4px;top:4px;z-index:2147483647;background:rgba(0,0,0,.75);color:#0f0;font:11px/1.3 monospace;padding:4px 6px;pointer-events:none;white-space:pre;max-width:60vw';
+ document.body.appendChild(box);const log=[];
+ const nm=e=>{const t=e.target;if(!t||!t.tagName)return'?';return t.tagName.toLowerCase()+(t.id?'#'+t.id:'')+(typeof t.className==='string'&&t.className?'.'+t.className.trim().split(/\s+/).join('.'):'')};
+ const add=(k,e)=>{log.unshift(k+' '+(e.pointerType||'')+' '+nm(e));log.length=8;
+  const sr=scr.getBoundingClientRect();box.textContent=log.join('\n')+'\narrastres abiertos: '+TRACKS.size+'  ventanas: '+wins.length+'\nencima del centro: '+nm({target:document.elementFromPoint(innerWidth/2,innerHeight/2)})};
+ ['pointerdown','pointerup','pointercancel','click'].forEach(t=>addEventListener(t,e=>add(t.replace('pointer',''),e),true));
+}
 if(/[?&]prueba\b/.test(location.search))window.__prueba={wins,HS,openApp,GOM,C_DOODLES,C_SH,c3tip,chipMorph,cmPaintShow,idle:ms=>{cLast=performance.now()-ms},CM,cmStart,cmPeekable,cmClimbable,chipPlay};
 
 addEventListener('resize',fit);

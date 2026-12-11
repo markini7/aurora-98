@@ -171,6 +171,10 @@ Diseño de pruebas, empezando por el principio del juego:
   se envía queda en la Bandeja de salida). Fondo: solo el verde azulado liso (los fondos dibujados se probaron y se quitaron; quizá una imagen
   real en el futuro). Internet y Correo tienen icono
   en el escritorio. Programas propios de Julián (aprobados, sin hacer): consola de comandos, programa de cifrado y chat por canales tipo IRC.
+- **Móvil (diciembre de 2026):** la pantalla lógica mide siempre 760 de alto, así que en el móvil todo se ve igual que en el
+  ordenador, más pequeño (ventanas y Chip proporcionales; sin botones agrandados). Los arrastres ya no usan captura
+  explícita con el dedo y siempre se cierran (se sospechaba que eso dejaba la pantalla sin responder). Chip ya no se enfada
+  si le tocas mucho (le dan cosquillas) y en el móvil no hay caricia. `?depurar` muestra un recuadro con los últimos toques.
 - **Cómo sincronizar entre chats:** este archivo y ESTRUCTURA.md (en main) son la fuente de verdad. Cada chat los lee
   al empezar y los actualiza al decidir algo. Lo hablado en el chat de ideas hay que pegarlo aquí o en un chat de Code.
 - Pendiente técnico: la partida aún no se guarda.
