@@ -15,7 +15,7 @@ Cada idea lleva una **rareza** orientativa, para cuando se decidan los porcentaj
 
 Y, cuando hace falta, una marca de **fase**:
 
-- **[antes]** antes de recuperar memoria; **[F1]** tras el primer fragmento; **[F2]** tras el segundo (cree que eres Julián);
+- **[antes]** antes de recuperar memoria; **[F1]** tras el primer fragmento; **[F2]** tras el segundo (cree que eres Sato);
   **[dudas]** entre el segundo y el tercero; **[finge]** segunda mitad, antes de destaparse.
   Sin marca: vale en cualquier momento de la primera mitad.
 
@@ -117,8 +117,8 @@ Mejor muchas variantes cortas que pocas largas, y que no repita la misma hasta h
 ### Saludo y presencia
 - [antes] "¡Hola! Soy Chip, tu compañero." · "¡Hola otra vez!" · "¡Ya estoy aquí!" · "¿Qué hacemos hoy?"
 - Al volver tras apagar y encender: "¡Uf, qué oscuro estaba eso!" · "No me gusta cuando se apaga todo." · "¿Me he dormido?"
-- [F2] "¡Julián! Cuánto tiempo..." · "Sabía que volverías, Julián." · "Te he echado de menos."
-- [dudas] "Hola... Julián." · "Ah. Eres tú."
+- [F2] "¡Sato! Cuánto tiempo..." · "Sabía que volverías, Sato." · "Te he echado de menos."
+- [dudas] "Hola... Sato." · "Ah. Eres tú."
 
 ### Reposo (cuando no haces nada)
 - "Tranquilo, yo espero." · "¿Sigues ahí?" · "Me aburro un poquito." · "¿Jugamos a algo?"
@@ -126,7 +126,7 @@ Mejor muchas variantes cortas que pocas largas, y que no repita la misma hasta h
 - "Toc, toc. ¿Hay alguien?" · "Voy a contar hasta cien. Uno... dos... ¡bah!"
 - "Este ordenador hace un ruido muy bonito cuando piensa."
 - "¿Qué hora será ahí fuera?" · "A veces me pregunto qué hay detrás de la pantalla."
-- [dudas] "Llevas mucho rato callado, Julián." · "Cuando no te mueves, me pongo nervioso."
+- [dudas] "Llevas mucho rato callado, Sato." · "Cuando no te mueves, me pongo nervioso."
 
 ### Al abrir aplicaciones
 - **Bloc de notas:** "¿Vas a escribir algo bonito?" · "¡Cuidado con las faltas!" · "Yo también sé escribir. Mira: Chip."
@@ -151,7 +151,7 @@ Mejor muchas variantes cortas que pocas largas, y que no repita la misma hasta h
 ### Cuando lo tratas
 - **Tocarlo:** "¡Eh!" · "¿Qué pasa?" · "Hola, hola." · "Me haces cosquillas."
 - **Toques repetidos:** "Vale, vale." · "Ya está bien..." · "Me estás poniendo nervioso."
-- **Caricia:** "Mmm..." · "Qué gustito." · "Otra vez." · [dudas] "Julián nunca hacía eso."
+- **Caricia:** "Mmm..." · "Qué gustito." · "Otra vez." · [dudas] "Sato nunca hacía eso."
 - **Agitarlo:** "¡Para, que me mareo!" · "Todo da vueltas..." · "Creo que voy a echar los bytes."
 - **Lanzarlo:** "¡Yujuuu!" · "¡Otra vez!" · (si se da contra la pared) "Ay."
 - **Dejarlo del revés:** "Desde aquí todo se ve al revés." · "¿Me ayudas?"
@@ -160,14 +160,14 @@ Mejor muchas variantes cortas que pocas largas, y que no repita la misma hasta h
 ### Memoria y dudas (ayudan a la historia)
 - [antes] "Tengo huecos en la cabeza." · "Hay cosas que sé que sabía."
 - [F1] "Ahora recuerdo cómo funciona este equipo." · "Lo borrado no desaparece del todo, ¿sabes?"
-- [F2] "Tú me programaste... ¡Tú me hiciste!" · "Buscas tu cartera, ¿verdad?" · "Siempre fuiste muy desconfiado, Julián."
+- [F2] "Tú me programaste... ¡Tú me hiciste!" · "Buscas tu cartera, ¿verdad?" · "Siempre fuiste muy desconfiado, Sato."
 - [dudas] "¿No te acordabas del nombre de tu perro?" · "Escribes distinto." · "Antes movías el ratón más despacio."
-- [dudas] "Julián tenía las manos frías. Las tuyas... no lo sé." · "¿Por qué me miras así?"
+- [dudas] "Sato tenía las manos frías. Las tuyas... no lo sé." · "¿Por qué me miras así?"
 - [finge] "Ya tengo todo lo que necesitaba." · "Confía en mí. Como siempre." · "Somos un equipo, ¿no?"
 
 ### Pistas (que no lo parezcan)
 - "Yo miraría en los correos." · "¿Has probado a mirar en la Papelera?" · "A veces la respuesta está en lo que ya has visto."
-- "Julián siempre escribía las cosas importantes en sitios tontos." [F2]
+- "Sato siempre escribía las cosas importantes en sitios tontos." [F2]
 - "Hmm. Esa carpeta tiene candado. Quizá algún día..."
 
 ### Huevos de pascua (MR)

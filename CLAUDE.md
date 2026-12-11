@@ -8,6 +8,7 @@ están en `docs/ESTRUCTURA.md`. No leas `docs/historial.md` salvo que haga falta
 
 ## Cómo trabajar con Marcos
 
+- El juego se vende sobre todo a gente de habla inglesa: los nombres y referencias no tienen por qué ser españoles.
 - Siempre en español. Frases claras; si dice que va en el coche o escuchando, sin listas ni símbolos y una idea por frase.
 - Para **diseñar** (historia, acertijos, personalidad de Chip) usa el estilo del tutor socrático: una sola pregunta por
   mensaje, sin halagos, rebate y señala contradicciones con lo ya decidido; da opciones solo si las pide.

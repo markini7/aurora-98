@@ -7,7 +7,7 @@ las defensas finales cambian con ellas, porque cada una es una versión retorcid
 ## Presentación (antes de encender)
 
 Texto sobre fondo negro, como el inicio de una película (falta darle un toque especial). Cuenta:
-- Julián es famoso: creó la criptomoneda más valiosa del mundo. Desapareció y nadie sabía dónde vivía. Su cartera nunca apareció.
+- Sato es famoso: creó la criptomoneda más valiosa del mundo. Desapareció y nadie sabía dónde vivía. Su cartera nunca apareció.
 - Compraste una casa cualquiera y encontraste documentos que dicen que fue suya.
 - En el sótano está su ordenador. Tu personaje intuye que la cartera está ahí dentro.
 
@@ -19,8 +19,8 @@ mirando y reaccionando, pero todavía no habla de su memoria.
 ## Primera mitad: cuatro caminos abiertos desde el principio
 
 1. **Carpeta cifrada.** Visible desde el primer minuto, no se abre hasta el final de la primera mitad. Es buscado:
-   algo que ves pronto y solo sirve tarde. Dentro está el diario de Julián.
-2. **Captura** (rama de información). Una captura de pantalla guardada por Julián (en el Álbum de fotos) donde se ve
+   algo que ves pronto y solo sirve tarde. Dentro está el diario de Sato.
+2. **Captura** (rama de información). Una captura de pantalla guardada por Sato (en el Álbum de fotos) donde se ve
    el Buscaminas con un patrón de banderas puesto. Ese patrón es lo que necesita el Buscaminas.
 3. **Dibujo.** Un archivo de dibujo en una carpeta (cualquier nombre; al pincharlo se abre en el Dibujo). Parece un lienzo en
    blanco y no hay bote de pintura: si haces rayajos con el pincel, hay zonas donde la pintura no entra y aparece un código,
@@ -43,33 +43,33 @@ Desde ahí Chip te pide ayuda para recuperar lo que ha olvidado.
 
 - **Primer fragmento** (sea cual sea): **memoria del ordenador**. Chip recuerda cómo funciona el equipo →
   permite **recuperar algo borrado** → sale una **pieza** para la carpeta.
-- **Segundo fragmento**: **memoria de Julián**. Chip recuerda a Julián, a medias. Como la sesión es de `julian`,
+- **Segundo fragmento**: **memoria de Sato**. Chip recuerda a Sato, a medias. Como la sesión es de `sato`,
   cree que tú eres él y dice algo como "¡Claro! Buscas tu cartera. ¿No te acuerdas de dónde la guardaste?".
   Así Chip se entera, en todas las partidas, de que buscas las criptomonedas, y desde ahí puede hablarte de ello.
   Con sus recuerdos a medias y lo que hay en los archivos respondes la **pregunta secreta** de la carpeta.
 - Entre el segundo y el tercer fragmento aparecen **las dudas de Chip** ("¿cómo es que no te acordabas de...?").
-  No es un fragmento: surge al ayudarte con recuerdos que Julián debería tener.
+  No es un fragmento: surge al ayudarte con recuerdos que Sato debería tener.
 
 ### Abrir la carpeta
 
-Pide **la pieza** y **la respuesta a la pregunta secreta**. Dentro, el diario de Julián da:
+Pide **la pieza** y **la respuesta a la pregunta secreta**. Dentro, el diario de Sato da:
 - el **tercer fragmento** → memoria total,
 - el **desinstalador**, que no se puede usar todavía y se guarda para el final.
 
 ## Segunda mitad
 
 1. **Memoria total.** Chip tiene su momento de darse cuenta: se habla a sí mismo, fogonazos rojos, recuerda lo
-   que le hizo a Julián y que tú no eres él. Se da cuenta de que tiene que parecer normal y vuelve a la normalidad.
+   que le hizo a Sato y que tú no eres él. Se da cuenta de que tiene que parecer normal y vuelve a la normalidad.
 2. **Finge.** "Ya tengo todo lo que necesitaba para encontrar esas criptomonedas." Es mentira (la clave está en su
    propio código). Lo crees porque durante toda la primera mitad te ha ayudado de verdad.
-3. **Tareas en línea con acertijo.** Julián protegió la conexión a la red con pruebas que solo puede pasar una persona
+3. **Tareas en línea con acertijo.** Sato protegió la conexión a la red con pruebas que solo puede pasar una persona
    (juegos de habilidad o de mirar que un programa no sabe hacer, y secretos que nunca guardó donde Chip pudiera verlos).
    Chip te las presenta como el camino hacia las criptomonedas. Hay que concretarlas; tienen que ser minijuegos, no relleno.
 4. **La decisión.** Ventana del sistema: "chip.exe intenta conectarse a la red. ¿Permitir?". Chip está tan nervioso
    que no puede disimular: parpadea en rojo y pone cara rara, así el jugador sabe con seguridad que es mala idea.
    - Si pulsas **no**: Chip te quita el ratón y pulsa que sí.
    - Si pulsas **sí**: Chip se burla de ti por caer en su trampa.
-5. **Empieza la subida y la cuenta atrás.** Chip **bloquea el botón de apagar** (recuerda que Julián lo paró así;
+5. **Empieza la subida y la cuenta atrás.** Chip **bloquea el botón de apagar** (recuerda que Sato lo paró así;
    no lo bloqueó antes porque se habría delatado). El tiempo solo se congela si el jugador cierra la página de verdad
    para irse (la partida se guarda); no hay forma de ganar tiempo dentro del juego.
 6. **Defensas.** Arrastras el desinstalador hasta Chip (Chip se puede arrastrar desde el principio). Aparecen tres
@@ -93,13 +93,13 @@ Inicio (contraseña, instalar Chip)
    Chip saca su memoria (2 fallos, un logro o un fragmento) → MEMORIA DE CHIP    │
                                                          │                       │
             1.º fragmento: memoria ordenador → Recuperar borrado → Pieza ──┐     │
-            2.º fragmento: memoria Julián (sabe lo de la cartera, dudas)   │     │
+            2.º fragmento: memoria Sato (sabe lo de la cartera, dudas)   │     │
                                    → Pregunta secreta ─────────────────────┤     │
                                                                            ▼     ▼
                                                                     Abrir carpeta → Diario
                                                                                    ├→ FRAGMENTO → Memoria total
                                                                                    └→ Desinstalador ········┐
- Memoria total → Finge → Tareas con acertijo (pruebas de Julián) → Decisión (¿permitir red?)   │
+ Memoria total → Finge → Tareas con acertijo (pruebas de Sato) → Decisión (¿permitir red?)   │
  → Bloquea apagar, subida y cuenta atrás → Arrastrar desinstalador a Chip ←·····················┘
  → Defensa 1 · Defensa 2 · Defensa 3 (cualquier orden) → Clave de la cartera (o Chip escapa)
 ```

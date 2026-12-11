@@ -28,7 +28,7 @@ https://markini7.github.io/aurora-98/
 
 ## Ideas para más adelante
 
-- **Programas de Julián:** consola de comandos, programa de cifrado y chat por canales tipo IRC.
+- **Programas de Sato:** consola de comandos, programa de cifrado y chat por canales tipo IRC.
 
 - **Chat con Chip "de guion", al estilo de los chatbots de 1998:** una ventana donde el jugador escribe y Chip responde
   detectando palabras clave, con respuestas que cambian según el punto de la partida. Sirve también como sistema de pistas
