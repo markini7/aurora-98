@@ -50,7 +50,7 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
 - **Patrón de banderas** del Buscaminas: sale de una captura de pantalla `.bmp` de Julián (se abre en el Dibujo) donde se
   ve el Buscaminas con el patrón puesto; sustituye a los correos como origen. Ponerlo en un tablero sin tocar vuelve la
-  partida especial, y solo al ganar esa partida escapan las minas. Propuestas: Chip guiñando (10 banderas) o una J.
+  partida especial, y solo al ganar esa partida escapan las minas. Elegido: Chip guiñando un ojo (10 banderas: ojo abierto en (1,2) y (2,2); ojo cerrado en (2,5), (2,6), (2,7); sonrisa en (5,2), (5,6), (6,3), (6,4), (6,5); fila, columna desde 0).
 - **Programas de Julián:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
 - **Caricia nueva** (ratón): pasar por encima solo hace que te mire; la caricia es parar sobre su cara y mover el ratón de
   un lado a otro varias veces → cara de gusto, como un gato.
