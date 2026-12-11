@@ -1,0 +1,5 @@
+.cmt{display:flex;align-items:center;gap:4px;padding:4px;flex-wrap:wrap}.cmi{width:110px;border:0;padding:3px;background:#fff;outline:none}
+.cmg{display:grid;grid-template-columns:repeat(32,1fr);background:#fff;flex:1;min-height:0;overflow:auto;align-content:start}
+.cmg button{border:0;border-right:1px solid #c0c0c0;border-bottom:1px solid #c0c0c0;background:#fff;padding:0;height:17px;font:13px/17px inherit;font-family:inherit}
+.cmg button.on{background:#000080;color:#fff}
+.cmz{position:absolute;right:20px;bottom:40px;width:64px;height:64px;background:#fff;font-size:42px;display:none;place-items:center;pointer-events:none}

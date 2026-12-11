@@ -1,4 +1,8 @@
-# Traspaso: Aurora 98 (de la sesión en la nube a la sesión local)
+# Historial de Aurora 98
+
+> Archivo histórico: era el documento de traspaso entre sesiones (hasta diciembre de 2026). **No se mantiene.**
+> El estado actual está en `docs/ESTADO.md` y la guía de trabajo en `CLAUDE.md`. Aquí queda el porqué de las decisiones.
+> Las rutas que menciona (`index.html` como archivo único, `editor.html`, `niveles/`) son de antes de la reorganización.
 
 Este archivo resume todo lo decidido hasta ahora para seguir el trabajo en otra sesión de Claude Code.
 

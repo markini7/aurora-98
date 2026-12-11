@@ -1,0 +1,7 @@
+// Aurora 98 · datos/config.js · valores provisionales de la historia
+/* ---------- valores provisionales de la historia ---------- */
+const OWNER='julian';          // nombre de usuario del dueño (provisional)
+const STOP_DATE='13/11/1999';  // día en que se apagó el ordenador (provisional)
+const STOP_TIME='03:47';
+const PASS_HASH='0c9a4577a1c63a51c8d3f37e14dce6c0737026e1445701c80a563c8014385cc0'; // huella SHA-256 de la contraseña (en minúsculas)
+const PASS_HINT='Se comprueba al encender y se pierde al olvidar. (7)';

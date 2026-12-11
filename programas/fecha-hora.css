@@ -1,0 +1,10 @@
+/* fecha y hora */
+.dt{display:flex;gap:10px;padding:8px 8px 0}
+.mnav{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.mlab{flex:1;text-align:center;background:#fff;padding:4px}
+.cal{display:grid;grid-template-columns:repeat(7,28px);background:#fff;padding:2px;text-align:center}
+.cal b{background:#808080;color:#fff;font-weight:normal;padding:3px 0}
+.cal span{padding:4px 0}
+.cal .td{background:#000080;color:#fff}
+.clk{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dig{background:#fff;padding:4px 10px;min-width:90px;text-align:center}

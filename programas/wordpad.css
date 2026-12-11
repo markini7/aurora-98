@@ -1,0 +1,4 @@
+.wpt{display:flex;gap:3px;align-items:center;padding:3px 2px;flex-wrap:wrap}.wpt select{height:22px}.wpt .btn.sm{min-width:26px;padding:2px 6px}.wpsep{width:6px}
+.wpr{height:12px;margin:0 2px 2px;background:repeating-linear-gradient(90deg,#000 0 1px,transparent 1px 10px) 0 100%/100% 4px no-repeat,#fff}
+.wpd{flex:1;min-height:0;background:#808080;overflow:auto;padding:6px}
+.wpp{background:#fff;min-height:100%;padding:12px 16px;outline:none;font:12pt "Times New Roman",serif;-webkit-user-select:text;user-select:text}

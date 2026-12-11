@@ -1,0 +1,3 @@
+.mpv{background:#000;display:flex;flex-direction:column;align-items:center;padding:6px;gap:4px}.mpc{background:#000;cursor:default}.mpn{color:#0f0;font:12px "Courier New",monospace}
+.mpbar{height:10px;background:#fff;margin:6px 2px;position:relative}.mpbar i{position:absolute;left:0;top:0;bottom:0;background:#000080;width:0}
+.mpc2,.src2{display:flex;gap:4px;align-items:center;padding:2px}.mpt{margin-left:auto;padding-right:4px}

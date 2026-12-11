@@ -1,0 +1,9 @@
+/* calculadora */
+.calc{padding:6px;display:flex;flex-direction:column;gap:6px}
+.cdisp{background:#fff;text-align:right;padding:5px 7px;font-size:18px;height:32px;overflow:hidden;white-space:nowrap}
+.ctop,.cgrid{display:grid;gap:5px}
+.ctop{grid-template-columns:repeat(3,1fr)}
+.cgrid{grid-template-columns:repeat(5,1fr)}
+.calc .btn{min-width:0;padding:0;height:30px}
+.calc .btn:active{padding:1px 0 0 1px}
+.bl{color:#0000c0}.rd{color:#c00000}

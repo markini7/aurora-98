@@ -1,0 +1,12 @@
+/* dibujo */
+.pt{display:flex;flex:1;min-height:0;gap:3px;padding-top:2px}
+.tools{display:grid;grid-template-columns:repeat(2,28px);gap:2px;align-content:start;padding:2px}
+.tool{width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;background:#c0c0c0}
+.tool.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px #808080;background:repeating-conic-gradient(#fff 0 25%,#c0c0c0 0 50%) 0 0/2px 2px}
+.parea{flex:1;min-width:0;background:#808080;overflow:hidden;padding:4px}
+.pal{display:flex;gap:6px;padding:4px 2px 2px;align-items:center;flex:none}
+.sw{display:grid;grid-template-columns:repeat(14,17px);grid-auto-rows:17px;gap:1px}
+.sw button{border:0;padding:0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}
+.cur{position:relative;width:36px;height:36px;flex:none}
+.cur i{position:absolute;width:17px;height:17px;border:1px solid #000;outline:1px solid #fff}
+.cur .c1{left:5px;top:5px}.cur .c2{left:14px;top:14px}

@@ -1,0 +1,10 @@
+/* ---------- escondite de minas ---------- */
+.hm{position:absolute;width:24px;height:24px;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.hm.inl{position:static;width:84px;height:56px}
+.hball{position:absolute;left:0;top:0;width:18px;height:18px;z-index:99999;pointer-events:none;transform-origin:50% 100%}
+#desk .ic,.tool{position:relative}
+.hsbox{justify-content:center}
+.hsled{width:auto;padding:5px 12px;font-size:28px}
+.hpop{animation:hpop .4s ease-out forwards;pointer-events:none}
+@keyframes hpop{to{transform:scale(1.9);opacity:0}}
+.inst .dlp{margin:10px 0 4px}
