@@ -8,3 +8,5 @@ const PASS_HASH='0c9a4577a1c63a51c8d3f37e14dce6c0737026e1445701c80a563c8014385cc
 const PASS_HINT='Se comprueba al encender y se pierde al olvidar. (7)';
 // patrón de banderas del Buscaminas (fila, columna desde 0): Chip guiñando un ojo; sale en la captura de Mis documentos
 const MINAS_PATRON=[[1,2],[2,2],[2,5],[2,6],[2,7],[5,2],[5,6],[6,3],[6,4],[6,5]];
+// arranque (encendido, BIOS, ScanDisk, inicio de sesión): apagado mientras se prueba el juego; se ve con ?arranque
+const ARRANQUE=/[?&]arranque\b/.test(location.search);

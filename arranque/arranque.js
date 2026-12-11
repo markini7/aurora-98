@@ -12,6 +12,8 @@ async function typeLines(el,lines,speed){
  }
 }
 let booting=false;
+// encender el ordenador: con el arranque apagado, directo al escritorio
+function encender(){if(ARRANQUE)runBoot();else boot.style.display='none'}
 async function runBoot(){
  if(booting)return;booting=true;chipHide();
  boot.style.display='block';bootdlg.innerHTML='';

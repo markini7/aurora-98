@@ -10,10 +10,10 @@ function runwin(b,w){
 }
 function shutwin(b,w){
  b.innerHTML=`<div class="mbx">${svg('power',32)}<div><div style="margin-bottom:6px">¿Qué desea hacer?</div><label class="opt"><input type="radio" name="sh" value="off" checked> Apagar el equipo</label><label class="opt"><input type="radio" name="sh" value="re"> Reiniciar el equipo</label></div></div><div class="mbtns"><button class="btn ok">Aceptar</button><button class="btn cn">Cancelar</button></div>`;
- $('.ok',b).onclick=()=>{const v=$('input:checked',b).value;[...wins].forEach(close);cascade=0;if(v==='off')$('#off').style.display='grid';else runBoot()};
+ $('.ok',b).onclick=()=>{const v=$('input:checked',b).value;[...wins].forEach(close);cascade=0;if(v==='off')$('#off').style.display='grid';else encender()};
  $('.cn',b).onclick=()=>close(w);
 }
-$('#off').onclick=()=>{$('#off').style.display='none';runBoot()};
+$('#off').onclick=()=>{$('#off').style.display='none';encender()};
 
 
 // registro: así se abre este programa (openApp('run'))

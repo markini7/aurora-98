@@ -76,7 +76,8 @@ descartado/           cosas probadas y descartadas, por si se quieren mirar
 
 ## Probar
 
-- Al final de la dirección: `?saltar` se salta el arranque; `?prueba` expone `window.__prueba`; `?gestos` muestra el
+- Al final de la dirección: el arranque (encendido, BIOS, inicio de sesión) está apagado y se abre directo en el
+  escritorio; `?arranque` lo enciende (`ARRANQUE` en `datos/config.js`); `?prueba` expone `window.__prueba`; `?gestos` muestra el
   panel de gestos de Chip; `?depurar` muestra los últimos toques (para cazar bloqueos en el móvil).
 - No hay batería de pruebas guardada (decisión de Marcos mientras el juego es pequeño): para cada cambio, escribe una
   prueba temporal con Playwright en el directorio temporal (Chromium ya está instalado), en ordenador (1100×700) y en

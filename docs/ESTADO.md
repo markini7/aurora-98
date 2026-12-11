@@ -5,7 +5,8 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
 
 ## Hecho (en el juego)
 
-**Arranque**
+**Arranque** (apagado mientras se prueba: la página abre directa en el escritorio, y también al reiniciar o encender
+tras apagar; se ve entero con `?arranque` al final de la dirección)
 - Botón de encendido → BIOS (fecha parada, pila agotada) → ScanDisk ("no se cerró correctamente") → logo → inicio de sesión.
 - Dueño: **Sato Nakamura** (guiño a Satoshi Nakamoto, el creador anónimo de Bitcoin). Usuario `sato`, contraseña **memoria** (solo se guarda su huella; acepta mayúsculas y espacios). Pista tipo
   crucigrama: «Se comprueba al encender y se pierde al olvidar. (7)».

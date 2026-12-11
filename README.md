@@ -16,8 +16,8 @@ Lo hecho, lo pendiente y lo descartado está en [`docs/ESTADO.md`](docs/ESTADO.m
 
 `index.html` es solo el esqueleto: el juego está repartido por carpetas (`sistema/`, `programas/`, `chip/`, `arranque/`,
 `pruebas/`) y los textos editables en `datos/`. El mapa completo está en [`CLAUDE.md`](CLAUDE.md).
-Se abre directamente en el navegador, sin instalar nada. Para saltarse el arranque mientras se prueba, añade `?saltar`
-al final de la dirección.
+Se abre directamente en el navegador, sin instalar nada. Mientras se prueba, el arranque está apagado y se entra
+directo al escritorio; para verlo entero, añade `?arranque` al final de la dirección.
 
 La carpeta `bocetos/` tiene pruebas del diseño de Chip, con todas sus animaciones y el modo malo.
 
