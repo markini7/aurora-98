@@ -44,7 +44,8 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   Buscaminas y las banderas puestas en forma de Chip guiñando (sacada del propio juego; se abre en el Dibujo). Poner esas
   10 banderas en un tablero sin tocar suena una campanilla y la partida se vuelve especial, con otro aspecto y la cara
   de Chip. Aspecto elegido: **pantallazo azul** (azul de error, letras y minas en blanco). Se probaron fósforo verde,
-  cifrado, bugueado y negativo y se descartaron. Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
+  cifrado, bugueado y negativo y se descartaron. El contador de minas encontradas (0/10) sigue en azul; las minas que escapan
+  vuelven a ser negras (cuesta más encontrarlas) y miden lo mismo que en el tablero (`MS_MINA`). Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
   la partida especial las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
   (aviso provisional). Una victoria normal no hace nada. El patrón está en `MINAS_PATRON` (`datos/config.js`).
 - Casillas del Buscaminas más grandes: 42 en pantallas táctiles (antes 24) y 26 en ordenador (`MS_CELDA`).

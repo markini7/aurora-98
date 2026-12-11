@@ -9,6 +9,9 @@ const FACE={
 };
 // lado de cada casilla: más grande en pantallas táctiles para no pisar una mina sin querer
 const MS_CELDA=TACTIL?42:26;
+// tamaño del dibujo de la mina (también el de las que escapan, en pruebas/escondite-minas)
+const MS_MINA=Math.round(MS_CELDA*.75);
+document.documentElement.style.setProperty('--mc',MS_CELDA+'px');document.documentElement.style.setProperty('--mz',MS_MINA+'px');
 const NUMC=['','#0000ff','#008000','#ff0000','#000080','#800000','#008080','#000','#808080'];
 function mines(b,w){
  if(HS.on){hsCounter(b,w);return}
@@ -30,7 +33,7 @@ function mines(b,w){
  }
  function draw(){
   lm.textContent=pad(M-flags);lt.textContent=pad(t);
-  const fs=Math.round(MS_CELDA*.67),mz=Math.round(MS_CELDA*.75);
+  const fs=Math.round(MS_CELDA*.67),mz=MS_MINA;
   let h='';
   for(let i=0;i<R*C;i++){
    let cls='cell',inner='';

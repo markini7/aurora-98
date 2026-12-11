@@ -17,7 +17,7 @@ const SPOTS=[
  {id:'paint',host:1,via:()=>deskIc('paint').querySelector('svg')},
  {id:'start',host:1,via:()=>startB.querySelector('svg')}
 ];
-function hmMake(id,cls){const m=document.createElement('span');m.className='hm'+(cls?' '+cls:'');m.dataset.s=id;m.setAttribute('role','button');m.setAttribute('aria-label','Mina');m.innerHTML=svg('mineb',18);
+function hmMake(id,cls){const m=document.createElement('span');m.className='hm'+(cls?' '+cls:'');m.dataset.s=id;m.setAttribute('role','button');m.setAttribute('aria-label','Mina');m.innerHTML=svg('mineb',MS_MINA);
  m.addEventListener('pointerdown',e=>e.stopPropagation());
  m.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();hmFound(id,m)});return m}
 const hmLive=id=>HS.on&&HS.pos[id]&&!HS.pos[id].found;
@@ -28,13 +28,13 @@ function hmRefresh(){
  document.querySelectorAll('.xview[data-hk="pc"]').forEach(v=>put('pc',v,'inl'));
  document.querySelectorAll('.tool[data-t="fill"]').forEach(t=>put('paint',t,'','inset:0;width:auto;height:auto'));
  put('start',$('.banner',smenu),'','left:0;bottom:22px;width:21px');
- document.querySelectorAll('.clk').forEach(c=>put('clock',c,'','top:55px;left:calc(50% - 12px)'));
+ document.querySelectorAll('.clk').forEach(c=>put('clock',c,'','top:55px;left:calc(50% - var(--mc)/2)'));
 }
 function hmPlaceAbs(id,p){if(!hmLive(id))return;const m=hmMake(id);m.style.zIndex=p.z;
- if(p.pct){m.style.left=`calc(${p.pct[0]*100}% - 12px)`;m.style.top=`calc(${p.pct[1]*100}% - 12px - ${p.pct[1]*30}px)`}
- else{m.style.left=(p.x-12)+'px';if(p.bottom!=null)m.style.bottom=p.bottom+'px';else m.style.top=(p.y-12)+'px'}
+ if(p.pct){m.style.left=`calc(${p.pct[0]*100}% - var(--mc)/2)`;m.style.top=`calc(${p.pct[1]*100}% - var(--mc)/2 - ${p.pct[1]*30}px)`}
+ else{m.style.left=(p.x-MS_CELDA/2)+'px';if(p.bottom!=null)m.style.bottom=p.bottom+'px';else m.style.top=(p.y-MS_CELDA/2)+'px'}
  scr.appendChild(m)}
-function hsCounter(b,w){b.innerHTML='<div class="ms"><div class="mshead sk hsbox"><div class="led hsled" aria-live="polite"></div></div></div>';w.reset=()=>{};hmCount();
+function hsCounter(b,w){b.innerHTML='<div class="ms esp"><div class="mshead sk hsbox"><div class="led hsled" aria-live="polite"></div></div></div>';w.reset=()=>{};hmCount();
  requestAnimationFrame(()=>{w.el.style.height='auto';w.h=w.el.offsetHeight;place(w)})}
 function hmCount(){document.querySelectorAll('.hsled').forEach(e=>e.textContent=HS.found+'/'+HSN)}
 function hideMines(w,g,idx){
@@ -49,16 +49,16 @@ function hideMines(w,g,idx){
  });
 }
 function bounce(a,b,delay,shrink,done){
- const el=document.createElement('span');el.className='hball';el.innerHTML=svg('mineb',18);el.style.transform=`translate(${a.x-9}px,${a.y-9}px)`;scr.appendChild(el);
+ const r=MS_MINA/2;const el=document.createElement('span');el.className='hball';el.innerHTML=svg('mineb',MS_MINA);el.style.transform=`translate(${a.x-r}px,${a.y-r}px)`;scr.appendChild(el);
  const dist=Math.hypot(b.x-a.x,b.y-a.y),H0=Math.min(150,45+dist*.3),wts=[1,.55,.3],tot=wts.reduce((p,c)=>p+c),fr=[];let acc=0;
  wts.forEach((wt,h)=>{const t0=acc/tot,t1=(acc+wt)/tot,hh=H0*wt*wt;
   for(let k=h?1:0;k<=12;k++){const u=k/12,t=t0+(t1-t0)*u,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t-hh*4*u*(1-u),land=k===0||k===12;
-   fr.push({offset:Math.min(1,t),transform:`translate(${x-9}px,${y-9}px) scale(${land?1.3:1},${land?.7:1})`})}
+   fr.push({offset:Math.min(1,t),transform:`translate(${x-r}px,${y-r}px) scale(${land?1.3:1},${land?.7:1})`})}
   acc+=wt});
- fr[fr.length-1].transform=`translate(${b.x-9}px,${b.y-9}px) scale(1,1)`;
+ fr[fr.length-1].transform=`translate(${b.x-r}px,${b.y-r}px) scale(1,1)`;
  const an=el.animate(fr,{duration:Math.min(1800,900+dist*1.1),delay,easing:'linear',fill:'forwards'});
  an.onfinish=()=>{if(!shrink){el.remove();done();return}
-  const z=el.animate([{transform:`translate(${b.x-9}px,${b.y-9}px) scale(1)`},{transform:`translate(${b.x-9}px,${b.y-9}px) scale(0)`}],{duration:180,fill:'forwards'});z.onfinish=()=>{el.remove();done()}};
+  const z=el.animate([{transform:`translate(${b.x-r}px,${b.y-r}px) scale(1)`},{transform:`translate(${b.x-r}px,${b.y-r}px) scale(0)`}],{duration:180,fill:'forwards'});z.onfinish=()=>{el.remove();done()}};
 }
 function hmFound(id,m){
  if(!hmLive(id))return;HS.pos[id].found=true;HS.found++;snd('note');
