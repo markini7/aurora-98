@@ -43,7 +43,7 @@ function mines(b,w){
  const patOk=()=>flags===M&&MINAS_PATRON.every(([r,c])=>st[r*C+c]===2);
  function checkPattern(){
   if(esp||started||HS.done||HS.on||!patOk())return;
-  esp=true;over=true;snd('chime');
+  esp=true;over=true;setFace('chip');snd('chime');
   setTimeout(()=>{if(!wins.includes(w))return;ms.classList.add('esp');over=false;reset()},900);
  }
  g.addEventListener('pointerdown',e=>{if(!over&&e.target.closest('.cell'))setFace('oh')});
