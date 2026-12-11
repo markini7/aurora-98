@@ -13,7 +13,7 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
 
 **Escritorio y programas**
 - Escritorio verde azulado liso. Iconos: Mi PC, Mis documentos, Internet, Correo Aurora, Papelera, Dibujo,
-  Álbum de fotos, Buscaminas y chip.exe. Menú Inicio con Programas, Documentos, Configuración, Ejecutar y Apagar.
+  Álbum de fotos, Buscaminas y chip.exe (icono: la cara de Chip en verde sobre un cuadrado oscuro). Menú Inicio con Programas, Documentos, Configuración, Ejecutar y Apagar.
 - Programas: explorador, Bloc de notas, WordPad, Calculadora, Dibujo, Mapa de caracteres, Fecha y hora, Ejecutar,
   Reproductor de CD (sin disco), Reproductor multimedia y Grabadora (sonidos inventados en `C:\Sistema\Medios`; grabar da
   error de micrófono), Comprobar disco, Desfragmentador, Buscaminas, Solitario, Carta Blanca, Internet (sin conexión) y
