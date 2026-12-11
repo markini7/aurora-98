@@ -46,7 +46,7 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   de Chip. Aspecto elegido: **pantallazo azul** (azul de error, letras y minas en blanco). Se probaron fósforo verde,
   cifrado, bugueado y negativo y se descartaron. El contador de minas encontradas (0/10) sigue en azul; las minas que escapan
   vuelven a ser negras (cuesta más encontrarlas) y miden lo mismo que en el tablero (`MS_MINA`). La de detrás de Chip
-  se mueve con él, asomando por su lado derecho; la de la barra asoma un tercio por encima; la del menú Inicio está justo
+  se queda donde él estaba al esconderse (si Chip se mueve, se ve); la de la barra asoma un tercio por encima; la del menú Inicio está justo
   encima del texto vertical «Aurora 98». En azul, el modo bandera encendido se ve en blanco. Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
   la partida especial las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
   (aviso provisional). Una victoria normal no hace nada. El patrón está en `MINAS_PATRON` (`datos/config.js`).
