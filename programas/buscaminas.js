@@ -7,11 +7,16 @@ const FACE={
  dead:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><path d="M10 10l4 4M14 10l-4 4M18 10l4 4M22 10l-4 4" stroke="#000" stroke-width="1.5"/><path d="M10 23q6-6 12 0" stroke="#000" stroke-width="1.8" fill="none"/>',
  win:'<circle cx="16" cy="16" r="12" fill="#ff0" stroke="#000" stroke-width="1.5"/><path d="M7 12h18" stroke="#000" stroke-width="1.5"/><rect x="9" y="11" width="6" height="4" rx="1"/><rect x="17" y="11" width="6" height="4" rx="1"/><path d="M10 19q6 6 12 0" stroke="#000" stroke-width="1.8" fill="none"/>'
 };
+// lado de cada casilla: más grande en pantallas táctiles para no pisar una mina sin querer
+const MS_CELDA=TACTIL?42:26;
+// aspectos de la partida especial (en prueba: se elige en el menú Aspecto con ?prueba)
+const MS_TEMAS=[['fosforo','Fósforo verde'],['cifrado','Cifrado'],['bug','Bugueado'],['azul','Pantallazo azul'],['negativo','Negativo']];
+let msTema=(()=>{try{return localStorage.getItem('a98_tema_minas')||'fosforo'}catch(_){return 'fosforo'}})();
 const NUMC=['','#0000ff','#008000','#ff0000','#000080','#800000','#008080','#000','#808080'];
 function mines(b,w){
  if(HS.on){hsCounter(b,w);return}
  const R=9,C=9,M=10;let mine,st,over,won,started,flags,t,tm,fm=false,boom=-1,esp=false;
- b.innerHTML=`<div class="ms"><div class="mshead sk"><div class="led lm"></div><button class="face rz" aria-label="Nueva partida"></button><div class="led lt"></div></div><div class="msgrid sk"></div><button class="btn fm">${svg('flag',16)}Modo bandera</button></div>`;
+ b.innerHTML=`<div class="ms" style="--cs:${MS_CELDA}px"><div class="mshead sk"><div class="led lm"></div><button class="face rz" aria-label="Nueva partida"></button><div class="led lt"></div></div><div class="msgrid sk"></div><button class="btn fm">${svg('flag',16)}Modo bandera</button></div>`;
  const ms=$('.ms',b),g=$('.msgrid',b),face=$('.face',b),lm=$('.lm',b),lt=$('.lt',b),fmb=$('.fm',b);
  const pad=n=>n<0?'-'+String(Math.min(99,-n)).padStart(2,'0'):String(Math.min(999,n)).padStart(3,'0');
  const setFace=f=>face.innerHTML=svg('x',28).replace('</svg>',FACE[f]+'</svg>');
@@ -28,23 +33,30 @@ function mines(b,w){
  }
  function draw(){
   lm.textContent=pad(M-flags);lt.textContent=pad(t);
+  const cif=esp&&msTema==='cifrado',bug=esp&&msTema==='bug',hex='0123456789ABCDEF',rh=()=>hex[Math.random()*16|0]+hex[Math.random()*16|0];
+  const fs=Math.round(MS_CELDA*.67),mz=Math.round(MS_CELDA*.75);
   let h='';
   for(let i=0;i<R*C;i++){
    let cls='cell',inner='';
    if(st[i]===1){cls+=' o';const n=cnt(i);if(n)inner=`<span style="color:${NUMC[n]}">${n}</span>`}
-   else if(over&&mine[i]&&st[i]!==2){cls+=' o'+(i===boom?' boom':'');inner=svg('mineb',18)}
-   else{cls+=' rz';if(st[i]===2)inner=svg('flag',16)}
-   h+=`<div class="${cls}" data-i="${i}"></div>`.replace('></div>','>'+inner+'</div>');
+   else if(over&&mine[i]&&st[i]!==2){cls+=' o mina'+(i===boom?' boom':'');inner=svg('mineb',mz)}
+   else{cls+=' rz';if(st[i]===2)inner=svg('flag',fs);else if(cif)inner=`<i>${rh()}</i>`}
+   // bugueado: algunas casillas descolocadas o con colores rotos
+   let sty='';if(bug&&Math.random()<.07)sty=` style="transform:translate(${(Math.random()*6-3)|0}px,${(Math.random()*4-2)|0}px)${Math.random()<.5?';filter:hue-rotate('+(Math.random()*360|0)+'deg) saturate(6)':''}"`;
+   h+=`<div class="${cls}" data-i="${i}"${sty}></div>`.replace('></div>','>'+inner+'</div>');
   }
   g.innerHTML=h;
  }
  const flag=i=>{if(st[i]===0){st[i]=2;flags++}else if(st[i]===2){st[i]=0;flags--}checkPattern()};
  // el patrón de la captura: las banderas exactas en un tablero sin tocar convierten la partida en especial
  const patOk=()=>flags===M&&MINAS_PATRON.every(([r,c])=>st[r*C+c]===2);
+ const setTema=()=>{ms.className='ms esp t-'+msTema};
+ // prueba de aspectos: elegir uno vuelve especial la partida al momento
+ w.tema=k=>{msTema=k;try{localStorage.setItem('a98_tema_minas',k)}catch(_){}esp=true;setTema();reset()};
  function checkPattern(){
   if(esp||started||HS.done||HS.on||!patOk())return;
   esp=true;over=true;setFace('chip');snd('chime');
-  setTimeout(()=>{if(!wins.includes(w))return;ms.classList.add('esp');over=false;reset()},900);
+  setTimeout(()=>{if(!wins.includes(w))return;setTema();over=false;reset()},900);
  }
  g.addEventListener('pointerdown',e=>{if(!over&&e.target.closest('.cell'))setFace('oh')});
  const unoh=()=>{if(!over)idle()};
@@ -66,4 +78,4 @@ function mines(b,w){
 
 
 // registro: así se abre este programa (openApp('mines'))
-APPS.mines=()=>makeWin({title:'Buscaminas',icon:'mine',w:242,body:mines,menu:w=>[{t:'Juego',items:[['Nuevo',()=>w.reset()],'-',['Salir',()=>close(w)]]},{t:'Ayuda',items:[['Cómo se juega',()=>msg('Buscaminas','Descubre todas las casillas sin minas.\nCada número dice cuántas minas tiene alrededor.\nMarca las minas con el clic derecho o con el modo bandera.')]]}]});SINGLE.mines=1;
+APPS.mines=()=>makeWin({title:'Buscaminas',icon:'mine',w:9*MS_CELDA+26,body:mines,menu:w=>[...(/[?&]prueba\b/.test(location.search)?[{t:'Aspecto',items:MS_TEMAS.map(([k,n])=>[n,()=>w.tema(k)])}]:[]),{t:'Juego',items:[['Nuevo',()=>w.reset()],'-',['Salir',()=>close(w)]]},{t:'Ayuda',items:[['Cómo se juega',()=>msg('Buscaminas','Descubre todas las casillas sin minas.\nCada número dice cuántas minas tiene alrededor.\nMarca las minas con el clic derecho o con el modo bandera.')]]}]});SINGLE.mines=1;

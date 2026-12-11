@@ -42,10 +42,13 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
 **Ramas del juego**
 - Buscaminas: en `Mis documentos\Capturas\captura.bmp` (nombre provisional) hay una captura del escritorio con el
   Buscaminas y las banderas puestas en forma de Chip guiñando (sacada del propio juego; se abre en el Dibujo). Poner esas
-  10 banderas en un tablero sin tocar suena una campanilla y la partida se vuelve especial: tablero a oscuras en verde
-  y cara de Chip (aspecto provisional). Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
+  10 banderas en un tablero sin tocar suena una campanilla y la partida se vuelve especial, con otro aspecto y la cara
+  de Chip. **Aspecto en prueba:** hay cinco (fósforo verde, cifrado, bugueado, pantallazo azul y negativo); con
+  `?prueba` sale el menú Aspecto para cambiarlos (y elegir uno vuelve especial la partida al momento). El elegido se
+  guarda en el navegador. Cuando Marcos elija, quitar los demás y el menú. Si pierdes o empiezas otra, sigue especial hasta cerrar la ventana. Solo al ganar
   la partida especial las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
   (aviso provisional). Una victoria normal no hace nada. El patrón está en `MINAS_PATRON` (`datos/config.js`).
+- Casillas del Buscaminas más grandes: 42 en pantallas táctiles (antes 24) y 26 en ordenador (`MS_CELDA`).
 - El Dibujo abre imágenes (`datos/imagenes.js`) y agranda su ventana para que quepan; su ventana Abrir lista los .bmp
   de Mis documentos y sus carpetas.
 

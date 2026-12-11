@@ -4,15 +4,51 @@
 .led{background:#000;color:#f00;font:bold 20px/1 "Courier New",monospace;padding:3px 2px;width:46px;text-align:center}
 .face{width:32px;height:32px;padding:0;border:0;background:#c0c0c0;display:grid;place-items:center}
 .face:active{box-shadow:inset 1px 1px #808080}
-.msgrid{display:grid;grid-template-columns:repeat(9,24px);padding:3px;align-self:center}
-.cell{width:24px;height:24px;background:#c0c0c0;display:grid;place-items:center;font:bold 15px/1 Tahoma,Verdana,sans-serif}
+.msgrid{display:grid;grid-template-columns:repeat(9,var(--cs,24px));padding:3px;align-self:center}
+.cell{width:var(--cs,24px);height:var(--cs,24px);background:#c0c0c0;display:grid;place-items:center;font:bold calc(var(--cs,24px)*.62)/1 Tahoma,Verdana,sans-serif}
+.cell i{font-style:normal}
 .cell.o{box-shadow:inset 1px 1px #808080}
 .cell.boom{background:#f00}
 .fm{display:flex;align-items:center;justify-content:center;gap:6px}
-/* partida especial (al poner el patrón de la captura): aspecto provisional, a oscuras y en verde */
-.ms.esp .sk,.ms.esp .face{background:#0c1a0e}
-.ms.esp .cell{background:#1d2b1f}
-.ms.esp .rz{box-shadow:inset -1px -1px #000,inset 1px 1px #3f6b45,inset -2px -2px #0a140b,inset 2px 2px #2a4a2e}
-.ms.esp .cell.o{background:#060d07;box-shadow:inset 1px 1px #000}
-.ms.esp .cell span{color:#39ff6a!important}
-.ms.esp .led{color:#39ff6a}
+/* ---------- partida especial (al poner el patrón de la captura): aspectos en prueba ---------- */
+/* fósforo verde: a oscuras, como la pantalla de Chip; las minas brillan en verde */
+.ms.t-fosforo .sk,.ms.t-fosforo .face{background:#0c1a0e}
+.ms.t-fosforo .cell{background:#1d2b1f}
+.ms.t-fosforo .rz{box-shadow:inset -1px -1px #000,inset 1px 1px #3f6b45,inset -2px -2px #0a140b,inset 2px 2px #2a4a2e}
+.ms.t-fosforo .cell.o{background:#060d07;box-shadow:inset 1px 1px #000}
+.ms.t-fosforo .cell span,.ms.t-fosforo .led{color:#39ff6a!important}
+.ms.t-fosforo .mina path{stroke:#39ff6a}.ms.t-fosforo .mina circle{fill:#39ff6a}.ms.t-fosforo .mina rect{fill:#060d07}
+.ms.t-fosforo .cell.boom{background:#8a1010}
+/* cifrado: terminal negra con letras que cambian en las casillas cerradas; las minas, en rojo */
+.ms.t-cifrado{background:#000}
+.ms.t-cifrado .sk,.ms.t-cifrado .face{background:#000;box-shadow:inset 0 0 0 1px #0f5}
+.ms.t-cifrado .cell{background:#000;box-shadow:inset 0 0 0 1px #063;font-family:"Courier New",monospace}
+.ms.t-cifrado .cell i{color:#0a4;font-size:.62em;opacity:.8}
+.ms.t-cifrado .cell.o{background:#021;box-shadow:inset 0 0 0 1px #032}
+.ms.t-cifrado .cell span,.ms.t-cifrado .led{color:#0f5!important;text-shadow:0 0 4px #0f5}
+.ms.t-cifrado .mina path{stroke:#f33}.ms.t-cifrado .mina circle{fill:#f33}.ms.t-cifrado .mina rect{fill:#000}
+.ms.t-cifrado .cell.boom{background:#600}
+.ms.t-cifrado .fm{background:#000;color:#0f5;box-shadow:inset 0 0 0 1px #0f5}
+/* bugueado: el Buscaminas de siempre, pero roto: casillas descolocadas, colores corridos y tirones */
+.ms.t-bug .msgrid{animation:msGlitch 3.1s steps(1) infinite}
+.ms.t-bug .cell span{text-shadow:-2px 0 #f0f,2px 0 #0ff}
+.ms.t-bug .led{color:#f0f;text-shadow:2px 0 #0ff}
+.ms.t-bug .mina path{stroke:#f0f}.ms.t-bug .mina circle{fill:#f0f}
+.ms.t-bug .cell.boom{background:#0ff}
+@keyframes msGlitch{0%,88%{transform:none;filter:none}89%{transform:translateX(4px) skewX(-6deg);filter:hue-rotate(90deg)}91%{transform:translate(-3px,1px)}93%{transform:none;filter:invert(1)}94%{filter:none}}
+/* pantallazo azul: azul de error, letras blancas, todo plano */
+.ms.t-azul{background:#0000aa}
+.ms.t-azul .sk,.ms.t-azul .face{background:#0000aa;box-shadow:inset 0 0 0 2px #fff}
+.ms.t-azul .cell{background:#0000aa;box-shadow:inset 0 0 0 1px #aaf;font-family:"Courier New",monospace}
+.ms.t-azul .cell.o{background:#000080;box-shadow:inset 0 0 0 1px #000060}
+.ms.t-azul .cell span,.ms.t-azul .led{color:#fff!important}
+.ms.t-azul .led{background:#0000aa}
+.ms.t-azul .mina path{stroke:#fff}.ms.t-azul .mina circle{fill:#fff}.ms.t-azul .mina rect{fill:#0000aa}
+.ms.t-azul .cell.boom{background:#fff}.ms.t-azul .cell.boom path{stroke:#0000aa}.ms.t-azul .cell.boom circle{fill:#0000aa}.ms.t-azul .cell.boom rect{fill:#fff}
+.ms.t-azul .fm{background:#0000aa;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+/* negativo: los colores del Buscaminas, invertidos */
+.ms.t-negativo{filter:invert(1)}
+/* banderas visibles sobre fondo oscuro: mástil y base del color del aspecto */
+.ms.t-fosforo .rz svg path:first-child,.ms.t-cifrado .rz svg path:first-child{stroke:#39ff6a}
+.ms.t-fosforo .rz svg rect,.ms.t-cifrado .rz svg rect{fill:#39ff6a}
+.ms.t-azul .rz svg path:first-child{stroke:#fff}.ms.t-azul .rz svg rect{fill:#fff}
