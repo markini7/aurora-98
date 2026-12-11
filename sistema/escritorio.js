@@ -4,7 +4,7 @@ try{localStorage.removeItem('a98_fondo')}catch(_){}
 
 /* ---------- escritorio ---------- */
 desk.innerHTML=DESK.map(([k,n,i])=>`<button class="ic" data-k="${k}">${svg(i)}<span>${n}</span></button>`).join('');
-bindIcons(desk,k=>k==='readme'?openApp('notepad',{name:'Léame.txt',text:README}):openApp(k));
+bindIcons(desk,k=>openApp(k));
 
 /* ---------- menú inicio ---------- */
 const ACT=[];

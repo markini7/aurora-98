@@ -13,12 +13,18 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
 
 **Escritorio y programas**
 - Escritorio verde azulado liso. Iconos: Mi PC, Mis documentos, Internet, Correo Aurora, Papelera, Dibujo,
-  Buscaminas, Léame.txt y chip.exe. Menú Inicio con Programas, Documentos, Configuración, Ejecutar y Apagar.
+  Álbum de fotos, Buscaminas y chip.exe. Menú Inicio con Programas, Documentos, Configuración, Ejecutar y Apagar.
 - Programas: explorador, Bloc de notas, WordPad, Calculadora, Dibujo, Mapa de caracteres, Fecha y hora, Ejecutar,
   Reproductor de CD (sin disco), Reproductor multimedia y Grabadora (sonidos inventados en `C:\Sistema\Medios`; grabar da
   error de micrófono), Comprobar disco, Desfragmentador, Buscaminas, Solitario, Carta Blanca, Internet (sin conexión) y
   Correo Aurora (solo un correo de bienvenida; lo que envías queda en la Bandeja de salida).
-- El contenido del disco sigue siendo el de la demo (Mis documentos, ideas.txt, lista.txt...).
+- **El contenido vive en programas, no en carpetas** (decisión de Marcos): cada sitio tiene su forma de funcionar, como las
+  aplicaciones de un móvil, para que abrirlo dé curiosidad. Muy pocas carpetas. Disco limpio: Mis documentos y la Papelera
+  vacías; quitados los .txt de la demo (ideas, lista, Léame, config.ini, borrador) y dibujo.bmp. Cada vez que haya
+  contenido nuevo, Claude propone en qué programa meterlo.
+- **Álbum de fotos** (`programas/fotos.js`, álbumes en `ALBUMES` de `datos/imagenes.js`): lista de álbumes a la izquierda,
+  una foto por página con su pie y flechas. Tocar la foto la muestra a tamaño real (se mueve arrastrando); otro toque la
+  encaja.
 - Móvil: pantalla lógica de 620 de alto (ordenador: 760), así que en el móvil las ventanas se ven algo más grandes;
   Chip sigue proporcional a la pantalla. En pantallas táctiles, barra de título y botones de ventana más grandes, con zona
   de toque ampliada (sobre todo cerrar). Arrastres con el dedo sin captura explícita y que siempre se sueltan.
@@ -40,8 +46,8 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   El reloj de arena está hecho pero no se usa todavía.
 
 **Ramas del juego**
-- Buscaminas: en `Mis documentos\Capturas\captura.bmp` (nombre provisional) hay una captura del escritorio con el
-  Buscaminas y las banderas puestas en forma de Chip guiñando (sacada del propio juego; se abre en el Dibujo). Poner esas
+- Buscaminas: en el Álbum de fotos, álbum «Capturas» (nombre provisional), hay una captura del escritorio con el
+  Buscaminas y las banderas puestas en forma de Chip guiñando (sacada del propio juego, a tamaño de pantalla). Poner esas
   10 banderas en un tablero sin tocar suena una campanilla y la partida se vuelve especial, con otro aspecto y la cara
   de Chip. Aspecto elegido: **pantallazo azul** (azul de error, letras y minas en blanco). Se probaron fósforo verde,
   cifrado, bugueado y negativo y se descartaron. El contador de minas encontradas (0/10) sigue en azul; las minas que escapan
@@ -51,12 +57,12 @@ La historia y las ramas están en `ESTRUCTURA.md`; las ideas sueltas para Chip, 
   la partida especial las 10 minas escapan botando y se esconden por el escritorio; encontrarlas da un fragmento
   (aviso provisional). Una victoria normal no hace nada. El patrón está en `MINAS_PATRON` (`datos/config.js`).
 - Casillas del Buscaminas más grandes: 42 en pantallas táctiles (antes 24) y 26 en ordenador (`MS_CELDA`).
-- El Dibujo abre imágenes (`datos/imagenes.js`) y agranda su ventana para que quepan; su ventana Abrir lista los .bmp
-  de Mis documentos y sus carpetas.
+- El Dibujo sabe abrir imágenes de `IMGS` y agranda su ventana para que quepan; su ventana Abrir lista los .bmp de Mis
+  documentos y sus carpetas (ahora no hay ninguno).
 
 ## Decidido, sin hacer
 
-- **Acertijo del Dibujo:** un archivo en alguna carpeta (cualquier nombre) que se abre en el Dibujo como un lienzo en
+- **Acertijo del Dibujo** (dónde vive, por revisar con la idea de que el contenido esté en programas): un archivo en alguna carpeta (cualquier nombre) que se abre en el Dibujo como un lienzo en
   blanco. Sin bote de pintura; al hacer rayajos hay zonas donde no se pinta y aparece un código (como el lápiz sobre
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
 - **Programas de Julián:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
