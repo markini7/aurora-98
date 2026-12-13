@@ -63,7 +63,7 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 
 ## Decidido, sin hacer
 
-- **Acertijo del Dibujo** (dónde vive, por revisar con la idea de que el contenido esté en programas): un archivo en alguna carpeta (cualquier nombre) que se abre en el Dibujo como un lienzo en
+- **Acertijo del Dibujo:** un archivo en la **Papelera** (cualquier nombre) que se abre en el Dibujo como un lienzo en
   blanco. Sin bote de pintura; al hacer rayajos hay zonas donde no se pinta y aparece un código (como el lápiz sobre
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
 - **Programas de Sato:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
@@ -79,7 +79,7 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 
 ## Por decidir
 
-- Acertijo del Dibujo: dónde está el archivo, qué código esconde y cómo lleva al fragmento sin ser "meter el código y ya".
+- Acertijo del Dibujo: qué código esconde y cómo lleva al fragmento sin ser "meter el código y ya".
 - Qué esconde cada programa de Sato.
 - Qué pasa si se encuentra un fragmento antes de instalar a Chip.
 - Tareas con acertijo de la segunda mitad (las pruebas de Sato para proteger la red).

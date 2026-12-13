@@ -22,7 +22,7 @@ mirando y reaccionando, pero todavía no habla de su memoria.
    algo que ves pronto y solo sirve tarde. Dentro está el diario de Sato.
 2. **Captura** (rama de información). Una captura de pantalla guardada por Sato (en el Álbum de fotos) donde se ve
    el Buscaminas con un patrón de banderas puesto. Ese patrón es lo que necesita el Buscaminas.
-3. **Dibujo.** Un archivo de dibujo en una carpeta (cualquier nombre; al pincharlo se abre en el Dibujo). Parece un lienzo en
+3. **Dibujo.** Un archivo de dibujo en la Papelera (cualquier nombre; al pincharlo se abre en el Dibujo). Parece un lienzo en
    blanco y no hay bote de pintura: si haces rayajos con el pincel, hay zonas donde la pintura no entra y aparece un código,
    como el lápiz sobre el papel marcado. El código lleva al **fragmento** de una forma que no sea "mételo aquí y toma"
    (por diseñar). Va por su cuenta. Se descartaron el monigote con gomas y la bolita: se probaron y no funcionaban.
