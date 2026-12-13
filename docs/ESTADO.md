@@ -66,6 +66,8 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 - **Acertijo del Dibujo:** un archivo en la **Papelera** (cualquier nombre) que se abre en el Dibujo como un lienzo en
   blanco. Sin bote de pintura; al hacer rayajos hay zonas donde no se pinta y aparece un código (como el lápiz sobre
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
+  El código es una **fecha**: al ir a ese día en el calendario de **Fecha y hora** (el del reloj de la barra) empieza un
+  **memory** (cartas por parejas), como en el juego de iPhone de Marcos. Ganarlo da el fragmento.
 - **Programas de Sato:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
 - **Caricia nueva** (ratón): pasar por encima solo hace que te mire; la caricia es parar sobre su cara y mover el ratón de
   un lado a otro varias veces → cara de gusto, como un gato.
@@ -79,7 +81,7 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 
 ## Por decidir
 
-- Acertijo del Dibujo: qué código esconde y cómo lleva al fragmento sin ser "meter el código y ya".
+- Acertijo del Dibujo: qué fecha es y cómo es el memory (qué cartas, cuántas, si tiene trampa).
 - Qué esconde cada programa de Sato.
 - Qué pasa si se encuentra un fragmento antes de instalar a Chip.
 - Tareas con acertijo de la segunda mitad (las pruebas de Sato para proteger la red).
