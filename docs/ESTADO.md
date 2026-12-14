@@ -69,7 +69,10 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
   El código es una **fecha**: al ir a ese día en el calendario de **Fecha y hora** (el del reloj de la barra) empieza un
   **memory** (cartas por parejas), como en el juego de iPhone de Marcos. Ganarlo da el fragmento. Fecha: una cualquiera de
   1998, ahora el 21/04/1998 (`FECHA_MEMORY` en `datos/config.js`). Hecho: el calendario ya cambia de año (fila de año
-  bajo la del mes).
+  bajo la del mes), se abre en el día en que se paró el ordenador (13/11/1999) y los días se pueden elegir; al elegir
+  el 21/04/1998 se abre el **memory** (`pruebas/memory.js`, ventana «Memoria», nombre provisional): 16 cartas, 8 parejas
+  con iconos del ordenador (mina, chip.exe, Dibujo, Mi PC, carpeta, correo, Papelera, Internet), contador de intentos
+  y botón Repartir. Al ganarlo, fragmento. Ganado una vez, la fecha ya no lo abre. Falta el dibujo de la Papelera.
 - **Programas de Sato:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
 - **Caricia nueva** (ratón): pasar por encima solo hace que te mire; la caricia es parar sobre su cara y mover el ratón de
   un lado a otro varias veces → cara de gusto, como un gato.
