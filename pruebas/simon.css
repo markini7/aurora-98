@@ -1,0 +1,6 @@
+/* Simón dice en el calendario de Fecha y hora */
+.cal.simon [data-d]{transition:background .08s}
+.cal.simon .td{background:none;color:inherit}
+.cal .sl{background:#ffd800!important;color:#000!important;box-shadow:inset 0 0 0 2px #000080}
+.cal.sfail [data-d]{background:#c00000;color:#fff}
+.cal.swin [data-d]{background:#008080;color:#fff}

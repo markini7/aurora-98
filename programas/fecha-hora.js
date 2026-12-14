@@ -13,6 +13,9 @@ function datewin(b,w){
   for(let d=1;d<=nd;d++)h+=`<span data-d="${d}"${d===sel.d&&vm===sel.m&&vy===sel.y?' class="td"':''}>${d}</span>`;
   cal.innerHTML=h;
  }
+ // Simón dice (pruebas/simon.js): mientras se juega, el calendario no cambia de mes; tocar las flechas lo corta
+ let sim=null;
+ const nav=f=>()=>{if(sim){sim.stop();sim=null}f();rc()};
  let marks='';for(let i=0;i<12;i++){const a=i*Math.PI/6;marks+=`<rect x="${48+40*Math.sin(a)}" y="${48-40*Math.cos(a)}" width="4" height="4" fill="${i%3?'#008080':'#000080'}"/>`}
  function hand(a,l,wd,c){return `<path d="M50 50L${50+l*Math.sin(a)} ${50-l*Math.cos(a)}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"/>`}
  function tick(){
@@ -20,16 +23,18 @@ function datewin(b,w){
   ana.innerHTML=marks+hand((h%12+m/60)*Math.PI/6,22,5,'#008080')+hand((m+s/60)*Math.PI/30,32,3.5,'#008080')+hand(s*Math.PI/30,36,1,'#000')+'<circle cx="50" cy="50" r="2.5"/>';
   dig.textContent=[h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
  }
- // elegir un día; el de FECHA_MEMORY abre el memory (pruebas/memory.js)
- cal.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;sel={d:+c.dataset.d,m:vm,y:vy};rc();
+ // elegir un día; el de FECHA_SIMON convierte el calendario en un Simón dice
+ cal.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(!c)return;
+  if(sim){sim.press(+c.dataset.d);return}
+  sel={d:+c.dataset.d,m:vm,y:vy};rc();
   const f=[sel.d,sel.m+1,sel.y].map((n,i)=>i<2?String(n).padStart(2,'0'):n).join('/');
-  if(f===FECHA_MEMORY)setTimeout(()=>memoryOpen(),350)});
- $('.pv',b).onclick=()=>{if(--vm<0){vm=11;vy--}rc()};
- $('.nx',b).onclick=()=>{if(++vm>11){vm=0;vy++}rc()};
- $('.ypv',b).onclick=()=>{vy--;rc()};
- $('.ynx',b).onclick=()=>{vy++;rc()};
+  if(f===FECHA_SIMON&&!SIMON.done)sim=simonStart(cal,new Date(vy,vm+1,0).getDate(),()=>{sim=null;rc()})});
+ $('.pv',b).onclick=nav(()=>{if(--vm<0){vm=11;vy--}});
+ $('.nx',b).onclick=nav(()=>{if(++vm>11){vm=0;vy++}});
+ $('.ypv',b).onclick=nav(()=>{vy--});
+ $('.ynx',b).onclick=nav(()=>{vy++});
  $('.ok',b).onclick=$('.cn',b).onclick=()=>close(w);
- rc();tick();const iv=setInterval(tick,1000);w.onclose=()=>clearInterval(iv);
+ rc();tick();const iv=setInterval(tick,1000);w.onclose=()=>{clearInterval(iv);if(sim)sim.stop()};
 }
 
 

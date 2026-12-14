@@ -24,8 +24,8 @@ mirando y reaccionando, pero todavía no habla de su memoria.
    el Buscaminas con un patrón de banderas puesto. Ese patrón es lo que necesita el Buscaminas.
 3. **Dibujo.** Un archivo de dibujo en la Papelera (cualquier nombre; al pincharlo se abre en el Dibujo). Parece un lienzo en
    blanco y no hay bote de pintura: si haces rayajos con el pincel, hay zonas donde la pintura no entra y aparece un código,
-   como el lápiz sobre el papel marcado. El código es una **fecha**: en ese día del calendario de Fecha y hora empieza un
-   **memory** (cartas por parejas); ganarlo da el **fragmento**. Va por su cuenta. Se descartaron el monigote con gomas y la bolita: se probaron y no funcionaban.
+   como el lápiz sobre el papel marcado. El código es una **fecha**: al elegir ese día en el calendario de Fecha y hora, el
+   calendario se vuelve un **Simón dice** con los días del mes; ganarlo da el **fragmento**. Va por su cuenta. Se descartaron el monigote con gomas y la bolita: se probaron y no funcionaban.
 4. **Buscaminas.** Con el patrón de la captura, partida especial; al ganarla las minas escapan y hay que encontrarlas → **fragmento**.
 
 El Dibujo y el Buscaminas se hacen en cualquier orden. No se bloquea nada entre ellos.
@@ -88,7 +88,7 @@ Inicio (contraseña, instalar Chip)
  ├─ Carpeta cifrada ··························································┐ (se abre al final)
  ├─ Captura ··→ (patrón de banderas) ─┐                                         │
  ├─ Buscaminas ───────────────────────┴→ Partida especial → Minas → FRAGMENTO ─┐ │
- └─ Dibujo → lienzo "en blanco" → rayajos → fecha → calendario → memory → FRAGMENTO ┤ │
+ └─ Dibujo → lienzo "en blanco" → rayajos → fecha → calendario → Simón → FRAGMENTO ┤ │
                                                          ▼                       │
    Chip saca su memoria (2 fallos, un logro o un fragmento) → MEMORIA DE CHIP    │
                                                          │                       │

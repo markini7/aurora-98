@@ -66,13 +66,14 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 - **Acertijo del Dibujo:** un archivo en la **Papelera** (cualquier nombre) que se abre en el Dibujo como un lienzo en
   blanco. Sin bote de pintura; al hacer rayajos hay zonas donde no se pinta y aparece un código (como el lápiz sobre
   papel marcado). Casi nadie debería notarlo a la primera. Con ese archivo, Chip no debe pintar su garabato.
-  El código es una **fecha**: al ir a ese día en el calendario de **Fecha y hora** (el del reloj de la barra) empieza un
-  **memory** (cartas por parejas), como en el juego de iPhone de Marcos. Ganarlo da el fragmento. Fecha: una cualquiera de
-  1998, ahora el 21/04/1998 (`FECHA_MEMORY` en `datos/config.js`). Hecho: el calendario ya cambia de año (fila de año
-  bajo la del mes), se abre en el día en que se paró el ordenador (13/11/1999) y los días se pueden elegir; al elegir
-  el 21/04/1998 se abre el **memory** (`pruebas/memory.js`, ventana «Memoria», nombre provisional): 16 cartas, 8 parejas
-  con iconos del ordenador (mina, chip.exe, Dibujo, Mi PC, carpeta, correo, Papelera, Internet), contador de intentos
-  y botón Repartir. Al ganarlo, fragmento. Ganado una vez, la fecha ya no lo abre. Falta el dibujo de la Papelera.
+  El código es una **fecha** (una cualquiera de 1998: ahora el 21/04/1998, `FECHA_SIMON` en `datos/config.js`). Al
+  elegir ese día en el calendario de **Fecha y hora** (el del reloj de la barra), el propio calendario se vuelve un
+  **Simón dice** con los días del mes (`pruebas/simon.js`): se ilumina un día en amarillo con un pitido, lo pulsas; luego
+  ese y uno más; y así hasta 6 (`SIMON_RONDAS`). Un fallo pone el mes en rojo y vuelve a empezar desde uno. Cambiar de mes
+  lo corta. Al ganar, fragmento; ganado una vez, la fecha ya no lo arranca. Se probó antes un memory en ventana aparte
+  y Marcos lo descartó: tiene que estar dentro del calendario. Hecho también: el calendario cambia de año (fila de año
+  bajo la del mes), se abre en el día en que se paró el ordenador (13/11/1999) y los días se pueden elegir.
+  **Falta el dibujo de la Papelera** que esconde la fecha.
 - **Programas de Sato:** consola de comandos, programa de cifrado y chat por canales tipo IRC (su contenido, por diseñar).
 - **Caricia nueva** (ratón): pasar por encima solo hace que te mire; la caricia es parar sobre su cara y mover el ratón de
   un lado a otro varias veces → cara de gusto, como un gato.
@@ -86,7 +87,6 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 
 ## Por decidir
 
-- Acertijo del Dibujo: cómo es el memory (qué cartas, cuántas, si tiene trampa).
 - Qué esconde cada programa de Sato.
 - Qué pasa si se encuentra un fragmento antes de instalar a Chip.
 - Tareas con acertijo de la segunda mitad (las pruebas de Sato para proteger la red).
@@ -106,4 +106,5 @@ tras apagar; se ve entero con `?arranque` al final de la dirección)
 - Fondos de escritorio dibujados (se notaban artificiales). Quizá una imagen real en el futuro.
 - Que Chip se enfade; caricia en el móvil; marearse o quedarse del revés al caer desde muy alto.
 - Red de ordenadores en la segunda mitad (salía de la nada).
+- Memory de cartas para la fecha del Dibujo (tenía que ir dentro del calendario: ahora es un Simón dice).
 - Batería de pruebas automáticas guardada (por ahora; el juego cambia demasiado).

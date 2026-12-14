@@ -10,5 +10,7 @@ const PASS_HINT='Se comprueba al encender y se pierde al olvidar. (7)';
 const MINAS_PATRON=[[1,2],[2,2],[2,5],[2,6],[2,7],[5,2],[5,6],[6,3],[6,4],[6,5]];
 // arranque (encendido, BIOS, ScanDisk, inicio de sesión): apagado mientras se prueba el juego; se ve con ?arranque
 const ARRANQUE=/[?&]arranque\b/.test(location.search);
-// fecha que descubren los rayajos del dibujo de la Papelera: en ese día del calendario de Fecha y hora empieza el memory
-const FECHA_MEMORY='21/04/1998';
+// fecha que descubren los rayajos del dibujo de la Papelera: al elegir ese día en el calendario de Fecha y hora,
+// el propio calendario se convierte en un Simón dice con los días del mes
+const FECHA_SIMON='21/04/1998';
+const SIMON_RONDAS=6;            // largo de la secuencia que hay que repetir para ganar

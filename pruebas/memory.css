@@ -1,9 +1,0 @@
-/* memory */
-.mem{padding:8px;display:flex;flex-direction:column;gap:8px}
-.memhead{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:#fff}
-.memgrid{display:grid;grid-template-columns:repeat(4,var(--mk));gap:6px;align-self:center}
-.mcard{width:var(--mk);height:var(--mk);padding:0;border:0;display:grid;place-items:center;
- background:repeating-conic-gradient(#000080 0 25%,#1084d0 0 50%) 0 0/4px 4px;
- box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
-.mcard.up{background:#fff}
-.mcard.ok{background:#fff;opacity:.55;box-shadow:inset 1px 1px #808080}
